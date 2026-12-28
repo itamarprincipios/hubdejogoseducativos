@@ -18,3 +18,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Modelo de voz do jogo de leitura (precisa ir para o site)
+!jogo-leitura/vosk/modelo-pt.tar.gz

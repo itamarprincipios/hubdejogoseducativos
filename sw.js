@@ -3,7 +3,7 @@
 // Cacheia todos os jogos do Hub para uso offline.
 // ============================================================
 
-const CACHE_NAME = "hub-jogos-v18";
+const CACHE_NAME = "hub-jogos-v19";
 const VOSK_CACHE = "vosk-model-v1";
 const IMAGE_CACHE = "hub-images-v1";
 
@@ -15,8 +15,12 @@ const STATIC_ASSETS = [
     // Jogo de Leitura
     "./jogo-leitura/",
     "./jogo-leitura/index.html",
-    "./jogo-leitura/index.css",
-    "./jogo-leitura/main.js",
+    "./jogo-leitura/estilo.css?v=19",
+    "./jogo-leitura/dados.js?v=19",
+    "./jogo-leitura/leitura.js?v=19",
+    "./jogo-leitura/jogo.js?v=19",
+    "./jogo-leitura/vosk/rivais.js?v=19",
+    "./jogo-leitura/vosk/ouvido-vosk.js?v=19",
     
     // Jogo de Associação
     "./jogo-associacao/",
@@ -72,8 +76,8 @@ self.addEventListener("fetch", (event) => {
         return;
     }
 
-    // Modelo Vosk → Cache-First
-    if (url.includes("vosk") || url.includes("alphacephei")) {
+    // Modelo e biblioteca Vosk (grandes, não mudam) → Cache-First
+    if (url.endsWith("/vosk/modelo-pt.tar.gz") || url.endsWith("/vosk/vosk.js")) {
         event.respondWith(
             caches.open(VOSK_CACHE).then(async cache => {
                 const cached = await cache.match(event.request);
