@@ -8,7 +8,7 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
 // Jogos com ranking e quantos níveis cada um tem.
-const JOGOS = ['leitura' => 5, 'calculo' => 5, 'associacao' => 6];
+const JOGOS = ['leitura' => 5, 'calculo' => 5, 'associacao' => 6, 'geografia' => 5];
 const COOKIE = 'jogos', DIAS_PROFESSOR = 60, HORAS_ALUNO = 12;
 const ICONES = ['🐶','🐱','🐭','🐹','🐰','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🐤','🦆','🦉','🐺','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐢','🐙','🦀','🐠','🐬','🐳','🐊','🐘','🐫','🐑','🍎','🍌','🍉','🍓','🍍','⚽','🎸','🚀','🚲','🌻','🌈','⭐'];
 

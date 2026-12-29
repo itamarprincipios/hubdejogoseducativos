@@ -1,0 +1,33 @@
+/* Viagem pelo Mapa: só o que muda em relação ao visual dos outros jogos (base.css) */
+.lugares{display:grid;grid-template-columns:repeat(6,1fr);gap:22px 16px}.lugares .peca{grid-column:span 2;min-height:0;padding:12px 10px;line-height:1.1}.lugares .peca:nth-child(n+4){grid-column:span 3}
+.lugares svg{width:100%;height:clamp(84px,19vh,170px)}.lugares path{fill:#17324dcc;stroke:#17324d;stroke-width:1}
+.inicio{gap:clamp(14px,3.4vmin,32px)}
+.quiz{height:100%;display:flex;flex-direction:column;overflow:hidden;background:#c9ecf7}
+.placar .botao{min-height:46px;padding:4px 16px}
+.rota{position:relative;display:flex;justify-content:space-between;align-items:center;margin:12px 34px 4px;height:26px;flex:none}
+.rota::before{content:"";position:absolute;inset:11px 0;background:repeating-linear-gradient(90deg,#17324d66 0 10px,#0000 10px 18px)}
+.rota i{position:relative;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #17324d66}.rota i.certa{background:var(--verde);border-color:var(--verde)}.rota i.errada{background:var(--laranja);border-color:var(--laranja)}
+.rota span{position:absolute;top:-8px;font-size:32px;line-height:1.2;translate:-50%;transition:left .6s;left:calc(10px + (100% - 20px)*var(--p))}
+.palco{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;padding:8px 14px 14px}
+.mapa{min-height:0;min-width:0;background:#e4f6fc;border-radius:18px;box-shadow:0 6px 0 #0002;overflow:hidden;position:relative}.mapa svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mapa path{fill:#fffaf0;stroke:#5d7387;stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-linejoin:round}.mapa .fundo{fill:#d5dde0;stroke:#b4c0c6}
+.mapa .alvo{fill:var(--laranja);stroke:#17324d;stroke-width:2}.mapa .op{fill:var(--c);stroke:#17324d;stroke-width:2;cursor:pointer}.mapa .sim{fill:#2f9e62;stroke:#17324d;stroke-width:2.5}
+.mapa .aro{fill:none;stroke:var(--verm);stroke-width:4;vector-effect:non-scaling-stroke}
+.mapa text{font:800 1px "Baloo 2",sans-serif;text-anchor:middle;dominant-baseline:central;fill:#17324d;stroke:#fff;stroke-width:.16px;paint-order:stroke;pointer-events:none}
+.lado{min-height:0;display:flex;flex-direction:column;gap:12px;overflow:auto;padding-bottom:6px}
+.pergunta{background:var(--papel);border-radius:18px;padding:12px 18px;text-align:center;font-size:clamp(23px,4.4vmin,38px);font-weight:800;line-height:1.15}
+.rapidez{height:10px;border-radius:5px;background:#0002;overflow:hidden;flex:none}.rapidez i{display:block;height:100%;background:var(--amarelo);transform-origin:left}
+.opcoes{flex:1 1 0;min-height:0;max-height:528px;display:grid;gap:12px;grid-auto-rows:minmax(0,1fr)}
+.opcao{border-radius:14px;background:var(--c);box-shadow:0 6px 0 #0003;font:700 clamp(20px,3.7vmin,32px)/1.12 Andika,Verdana,sans-serif;padding:6px 14px;display:flex;align-items:center;justify-content:center;gap:14px;text-align:center}
+.opcao:active{transform:translateY(4px);box-shadow:0 2px 0 #0003}
+.opcao .n{font:800 1.3em/1 "Baloo 2",sans-serif}
+.respondida .opcao{pointer-events:none}.respondida .opcao:not(.sim,.nao){display:none}.respondida .opcao.sim{background:var(--verde);color:#fff}.respondida .opcao.nao{background:#fff;outline:4px solid var(--laranja);outline-offset:-4px}
+.respondida .opcoes{flex:none;grid-auto-rows:auto}.respondida .opcao{min-height:60px}.respondida .rapidez{visibility:hidden}
+.resposta{background:var(--papel);border-radius:18px;padding:12px 18px;text-align:center;font-size:clamp(20px,3.4vmin,28px);display:grid;gap:10px;justify-items:center}.resposta.bem{background:#c9f2d3}
+.sobe{right:18px;bottom:14px}
+.treinar{display:grid;gap:8px;text-align:left}
+@media(orientation:portrait){.palco{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.lado{max-height:62vh}.opcoes{flex:none;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(70px,auto)}}
+@media(orientation:landscape) and (max-height:620px){.opcoes{grid-template-columns:1fr 1fr}.opcao{font-size:clamp(17px,2.5vw,26px);padding:4px 8px}.pergunta{padding:8px 14px}.resposta{padding:8px 14px;gap:6px}.resposta .principal{min-height:50px;font-size:20px}}
+@media(max-width:620px){.lugares .peca,.lugares .peca:nth-child(n+4){grid-column:span 3}.lugares .peca:first-child{grid-column:span 6}.rota{margin-inline:22px}}
+@media(max-height:480px){.rota{margin-top:6px}.pergunta{padding:4px 12px}.opcoes{gap:8px}.respondida .opcao{min-height:44px}.lado{gap:8px}}
+@media(prefers-reduced-motion:reduce){.rota span{transition:none}}

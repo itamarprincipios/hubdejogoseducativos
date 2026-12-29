@@ -1,7 +1,7 @@
 "use strict";
 // Níveis e ranking, iguais em todos os jogos. Usa conta.js e a tela do jogo (#tela, .pagina, .abas, .lista).
 // <script src="../progresso.js" data-jogo="leitura" data-chave="blocos-v1-">   (data-niveis="6" se não forem cinco)
-const { jogo:JOGO, chave:INICIO_CHAVE, niveis:QUANTOS=5 } = document.currentScript.dataset;
+const { jogo:JOGO, chave:INICIO_CHAVE, niveis:QUANTOS=5, unidade:UNIDADE="nível", unidades:UNIDADES="níveis" } = document.currentScript.dataset;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 // O aluno é quem entrou no site (conta.js guarda em "quem-v1"); o progresso fica neste aparelho, separado por aluno.
 let quem = null; try { quem = JSON.parse(localStorage.getItem("quem-v1")); } catch {}
@@ -45,8 +45,8 @@ function mostrarRanking(v) {
   if(v) aba=v; const d=dadosRanking, prof=quem.tipo==="professor";
   const linha=(eu,pos,figura,cor,nome,sub,valor)=>`<li class="${eu?"eu":""}"><span class="pos">${pos}</span><span class="bicho" style="background:${cor}">${figura}</span><span>${esc(nome)}<small>${sub}</small></span><b>${valor}</b></li>`;
   const itens=aba==="alunos"
-    ? d.alunos.map(a=>linha(a.eu,a.pontos?a.pos:"–",a.icone,a.cor==="rosa"?"#f7b2d9":"#8fd3f4",a.nome,a.niveis?`${a.niveis} ${a.niveis===1?"nível completo":"níveis completos"}`:"Ainda no nível 1",a.pontos))
+    ? d.alunos.map(a=>linha(a.eu,a.pontos?a.pos:"–",a.icone,a.cor==="rosa"?"#f7b2d9":"#8fd3f4",a.nome,a.niveis?`${a.niveis} ${a.niveis===1?UNIDADE+" completo":UNIDADES+" completos"}`:UNIDADE==="nível"?"Ainda no nível 1":`Nenhum ${UNIDADE} completo ainda`,a.pontos))
     : d.turmas.map(t=>linha(t.minha,t.pos,"🏫","transparent",`${d.ano}º ${t.letra}, turma de ${t.professor}`,`${t.jogaram} de ${t.alunos} já jogaram`,t.media));
-  const explica=aba==="alunos"?`Turma do ${d.ano}º ano ${d.letra}. Vale a soma do melhor de cada nível.${prof?"":" Aqui aparecem os cinco primeiros e você."}`:`Turmas do ${d.ano}º ano. Vale a média da turma inteira: quem ainda não jogou conta zero, então chame os colegas!`;
+  const explica=aba==="alunos"?`Turma do ${d.ano}º ano ${d.letra}. Vale a soma do melhor de cada ${UNIDADE}.${prof?"":" Aqui aparecem os cinco primeiros e você."}`:`Turmas do ${d.ano}º ano. Vale a média da turma inteira: quem ainda não jogou conta zero, então chame os colegas!`;
   document.getElementById("rank").innerHTML=`${topoRanking}<div class="abas">${[["alunos",prof?"Alunos da turma":"Minha turma"],["turmas","Turma contra turma"]].map(([v,t])=>`<button data-a="aba" data-v="${v}" aria-pressed="${aba===v}">${t}</button>`).join("")}</div><p>${explica}</p><ol class="lista">${itens.join("")||`<li style="display:block">Ninguém jogou ainda. Que tal ser o primeiro?</li>`}</ol>`;
 }
