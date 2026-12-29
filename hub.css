@@ -49,3 +49,43 @@ footer img{height:84px;width:auto;background:#fffaf0;border-radius:14px;padding:
 .lista .peca small{font-size:clamp(16px,2.3vmin,24px)}
 @media(max-width:699px){.lista .peca{flex:1 1 100%;max-width:none;min-height:0}}
 @media(min-width:700px) and (max-aspect-ratio:1/1){.lista .peca{flex:0 1 calc(50% - 20px);min-width:0}}
+
+/* entrada, cadastro do professor e entrada do aluno */
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+.acoes{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;min-height:clamp(62px,11vmin,92px)}
+.ola{width:100%;font-size:clamp(20px,3.4vmin,30px);font-weight:800}
+.jogar:disabled,.mais:disabled{opacity:.6}
+.jogar.claro{background:#fffaf0;color:#17324d;box-shadow:0 8px 0 #0002}
+.jogar.claro:active{box-shadow:0 3px 0 #0002}
+.conta{max-width:720px;gap:20px;justify-content:flex-start;margin-block:0 auto}
+.conta .voltar{margin-bottom:0}
+.conta .jogar{width:100%;min-width:0;text-align:center;font-size:28px;padding:12px 20px}
+.ficha{background:#fffaf0;border-radius:16px;padding:20px;box-shadow:0 6px 0 #0002;display:flex;flex-direction:column;gap:16px}
+.ficha form{display:flex;flex-direction:column;gap:16px;margin-top:14px}
+.ficha label{display:flex;flex-direction:column;gap:4px;font-weight:800}
+.ficha input:not([type=radio]){width:100%;min-height:54px;padding:6px 14px;font-size:20px;background:#fff;border:2px solid #17324d66;border-radius:10px}
+.ficha input::placeholder{color:#17324d99}
+.ficha input:focus-visible,.conta button:focus-visible,.conta summary:focus-visible{outline:3px solid #1457a8;outline-offset:2px}
+.ficha .tres{font-size:34px;font-weight:800;letter-spacing:.35em;text-align:center;max-width:220px}
+.campo-senha{display:flex;gap:8px}.campo-senha button{padding:0 16px;border-radius:10px;background:#e4eef4;font-weight:800}
+fieldset{border:0;margin:0;padding:0}legend{font-weight:800;padding:0;margin-bottom:4px}
+.opcoes{display:flex;flex-wrap:wrap;gap:8px}
+.ficha .opcoes label{position:relative;display:block}.opcoes input{position:absolute;opacity:0;inset:0}
+.opcoes span{display:grid;place-items:center;min-width:54px;height:54px;font-size:22px;background:#fff;border:2px solid #17324d66;border-radius:10px}
+.opcoes input:checked+span{background:#1457a8;border-color:#1457a8;color:#fff}
+.opcoes input:focus-visible+span{outline:3px solid #ffb300;outline-offset:2px}
+.erro{color:#b3261e;font-weight:800}.erro:empty{display:none}
+.troca{text-align:center}.troca button{background:none;text-decoration:underline;font-weight:800;min-height:48px;padding:0 10px}
+.mais{min-height:56px;padding:6px 18px;font-weight:800;font-size:20px;background:#ffd23f;border-radius:12px;box-shadow:0 5px 0 #0002}
+.mais:active{transform:translateY(4px);box-shadow:0 1px 0 #0002}
+.fila2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rosa{background:#f9b4d8}.azul{background:#8fd3f4}
+.alunos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.alunos li{display:flex;align-items:center;gap:14px;background:#fffaf0;border-radius:12px;padding:8px 10px;box-shadow:0 3px 0 #0002}
+.alunos .bicho{flex:none;display:grid;place-items:center;width:52px;height:52px;font-size:30px;border-radius:10px}
+.alunos b{flex:1;min-width:0;overflow-wrap:anywhere;font-size:21px}
+.codigo{font-size:26px;font-weight:800;letter-spacing:.12em}
+.alunos button{min-width:48px;height:48px;border-radius:10px;background:none;font-weight:800;color:#b3261e}
+summary{cursor:pointer;font-weight:800;min-height:30px}

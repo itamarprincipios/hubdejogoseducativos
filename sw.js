@@ -3,7 +3,7 @@
 // Cacheia todos os jogos do Hub para uso offline.
 // ============================================================
 
-const CACHE_NAME = "hub-jogos-v26";
+const CACHE_NAME = "hub-jogos-v27";
 const VOSK_CACHE = "vosk-model-v1";
 const IMAGE_CACHE = "hub-images-v1";
 
@@ -11,7 +11,11 @@ const STATIC_ASSETS = [
     "./",
     "./index.html",
     "./jogos.html",
-    "./hub.css?v=26",
+    "./aluno.html",
+    "./professor.html",
+    "./conta.js?v=27",
+    "./professor.js?v=27",
+    "./hub.css?v=27",
     
     // Jogo de Leitura
     "./jogo-leitura/",
@@ -63,6 +67,7 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
     const url = event.request.url;
+    if (url.includes("/api.php")) return; // cadastro: sempre direto no servidor
 
     // Imagens (Locais e Externas) → Cache-First
     if (url.includes(".png") || url.includes(".webp") || url.includes(".jpg") || url.includes("unsplash.com")) {

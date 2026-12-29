@@ -9,7 +9,7 @@
   <title>Jogos Educativos | SEMED Rorainópolis</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="hub.css?v=26">
+  <link rel="stylesheet" href="hub.css?v=27">
 </head>
 <body>
   <main class="pagina entrada">
@@ -24,7 +24,7 @@
       <p>Secretaria Municipal de Educação de Rorainópolis</p>
       <p class="sigla">SEMED Rorainópolis</p>
     </header>
-    <a id="btn-jogar" class="jogar" href="./jogos.html">Jogar</a>
+    <div id="acoes" class="acoes"></div>
   </main>
 
   <footer>
@@ -32,7 +32,18 @@
     <img src="assets/images/ncircuits.png" width="234" height="207" alt="N Circuits Technologies">
   </footer>
 
+  <script src="conta.js?v=27"></script>
   <script>
+    // Jogar só aparece para quem já entrou: professor com cadastro ou aluno com nome e senha.
+    const acoes = document.getElementById("acoes");
+    function mostrar(q) {
+      if (q?.tipo === "livre") { acoes.innerHTML = `<a class="jogar" id="btn-jogar" href="jogos.html">Jogar</a>`; return; }
+      acoes.innerHTML = !q ? `<a class="jogar" id="btn-aluno" href="aluno.html">Sou aluno</a><a class="jogar claro" id="btn-professor" href="professor.html#entrar">Sou professor</a>`
+        : `<p class="ola"></p><a class="jogar" id="btn-jogar" href="jogos.html">Jogar</a>${q.tipo==="professor" ? `<a class="jogar claro" href="professor.html">Meu painel</a>` : `<button class="jogar claro" id="trocar">Trocar de aluno</button>`}`;
+      if (q) acoes.querySelector(".ola").textContent = `${q.icone ? q.icone+" " : ""}Olá, ${q.nome}! ${q.ano}º ano ${q.letra}`;
+      acoes.querySelector("#trocar")?.addEventListener("click", () => conta.sair().catch(e => alert(e.message)));
+    }
+    conta.quem().then(mostrar);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(e => console.warn('Falha no SW:', e));
   </script>
 </body>

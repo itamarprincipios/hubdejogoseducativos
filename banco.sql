@@ -1,0 +1,45 @@
+CREATE TABLE professores (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(40) NOT NULL,
+  login VARCHAR(60) NOT NULL UNIQUE,
+  senha VARCHAR(255) NOT NULL,
+  criado INT UNSIGNED NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE turmas (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  professor INT UNSIGNED NOT NULL,
+  ano TINYINT UNSIGNED NOT NULL,
+  letra CHAR(1) NOT NULL,
+  FOREIGN KEY (professor) REFERENCES professores(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE alunos (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  turma INT UNSIGNED NOT NULL,
+  nome VARCHAR(20) NOT NULL,
+  chave VARCHAR(20) NOT NULL,
+  cor VARCHAR(4) NOT NULL,
+  icone VARCHAR(8) NOT NULL,
+  senha CHAR(3) NOT NULL,
+  UNIQUE KEY icone_na_turma (turma, icone),
+  UNIQUE KEY nome_na_turma (turma, chave),
+  UNIQUE KEY nome_e_senha (chave, senha),
+  FOREIGN KEY (turma) REFERENCES turmas(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE sessoes (
+  token CHAR(64) PRIMARY KEY,
+  professor INT UNSIGNED NULL,
+  aluno INT UNSIGNED NULL,
+  expira INT UNSIGNED NOT NULL,
+  FOREIGN KEY (professor) REFERENCES professores(id) ON DELETE CASCADE,
+  FOREIGN KEY (aluno) REFERENCES alunos(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE tentativas (
+  chave VARCHAR(80) NOT NULL,
+  quando INT UNSIGNED NOT NULL,
+  KEY busca (chave, quando),
+  KEY limpeza (quando)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
