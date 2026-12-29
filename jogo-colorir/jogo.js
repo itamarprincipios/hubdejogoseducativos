@@ -39,6 +39,10 @@ const acoes = {
   }
 };
 tela.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) acoes[b.dataset.a](b); });
+// O navegador só dá "click" ao primeiro dedo; o segundo aciona o botão ao levantar.
+let segundo = null;
+tela.addEventListener("pointerdown", e => { if (!e.isPrimary) segundo = e.target.closest("[data-a]"); });
+tela.addEventListener("pointerup", e => { if (e.isPrimary || !segundo) return; const b = e.target.closest("[data-a]"); if (b === segundo) acoes[b.dataset.a](b); segundo = null; });
 // pointerdown: cada dedo pinta na hora, mesmo com outro na tela.
 tela.addEventListener("pointerdown", e => {
   const c = e.target.closest("[data-cor]"), r = e.target.closest(".folha .r");
