@@ -3,7 +3,7 @@
 // Cacheia todos os jogos do Hub para uso offline.
 // ============================================================
 
-const CACHE_NAME = "hub-jogos-v31";
+const CACHE_NAME = "hub-jogos-v32";
 const VOSK_CACHE = "vosk-model-v1";
 const IMAGE_CACHE = "hub-images-v1";
 
@@ -14,6 +14,7 @@ const STATIC_ASSETS = [
     "./aluno.html",
     "./professor.html",
     "./conta.js?v=27",
+    "./progresso.js?v=32",
     "./professor.js?v=27",
     "./hub.css?v=29",
     
@@ -23,7 +24,7 @@ const STATIC_ASSETS = [
     "./jogo-leitura/estilo.css?v=30",
     "./jogo-leitura/dados.js?v=30",
     "./jogo-leitura/leitura.js?v=25",
-    "./jogo-leitura/jogo.js?v=31",
+    "./jogo-leitura/jogo.js?v=32",
     "./jogo-leitura/vosk/rivais.js?v=25",
     "./jogo-leitura/vosk/ouvido-vosk.js?v=30",
     
@@ -39,9 +40,9 @@ const STATIC_ASSETS = [
     "./jogo-calculo/",
     "./jogo-calculo/index.html",
     "./jogo-calculo/base.css?v=25",
-    "./jogo-calculo/calculo.css?v=25",
-    "./jogo-calculo/contas.js?v=25",
-    "./jogo-calculo/jogo.js?v=25",
+    "./jogo-calculo/calculo.css?v=32",
+    "./jogo-calculo/contas.js?v=32",
+    "./jogo-calculo/jogo.js?v=32",
     
     "./jogo-colorir/",
     "./jogo-colorir/colorir.css?v=28",

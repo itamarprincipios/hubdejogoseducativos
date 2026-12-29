@@ -45,3 +45,4 @@
 .escolha{display:grid;gap:8px;text-align:left}.escolha .abas button{min-height:54px}
 .modo{min-height:clamp(120px,22vmin,170px)}.modo small{font-weight:600}
 @media(prefers-reduced-motion:reduce){.no{transition:none}}
+.peca.fechado{filter:saturate(.35);opacity:.7}

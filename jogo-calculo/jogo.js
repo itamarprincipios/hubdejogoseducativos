@@ -1,11 +1,12 @@
 "use strict";
-const DURACAO = 120, PASSOS = 4, CHAVE = "prototipo-calculo-v1";
+const DURACAO = 120, PASSOS = 4, META = 10;
 const CORES = ["#ffd23f","#ff9f8a","#8fd3f4","#9be3a8","#f7b2d9","#ffc078"];
 const tela = document.getElementById("tela"), $ = s => tela.querySelector(s);
 const relogio = t => { const s=Math.ceil(Math.max(0,t)); return `${s/60|0}:${String(s%60).padStart(2,"0")}`; };
 const calmo = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 
-let recordes = {}; try { recordes = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch {}
+// Só as contas misturadas passam de nível e valem no ranking. Um tipo só é treino, com recorde guardado neste aparelho.
+const CHAVE_TREINO = CHAVE + "-treino"; let recordes = {}; try { recordes = JSON.parse(localStorage.getItem(CHAVE_TREINO)) || {}; localStorage.removeItem("prototipo-calculo-v1"); } catch {}
 let ctx;
 function nota(freqs, dur=.12) { try { ctx ||= new AudioContext(); ctx.resume(); freqs.forEach((f,i) => { const o=ctx.createOscillator(), g=ctx.createGain(), t=ctx.currentTime+i*.07; o.type="triangle"; o.frequency.value=f; g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.001,t+dur); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+dur); }); } catch {} }
 
@@ -38,16 +39,16 @@ class Lado {
 
 /* ---------- sozinho ---------- */
 class Solo {
-  constructor(ano, op) {
-    Object.assign(this, { ano, op, n:ANOS[ano], tempo:DURACAO, pausa:0, pontos:0, acertos:0, sequencia:0, blocos:[], saiu:0, espera:99, tempos:[], treino:[], erradas:new Map(), ultimas:[], acabou:false });
-    tela.innerHTML=`<div class="jogo solo"><div class="placar"><span class="quem">${ano}º ano</span><span id="seq"></span><span id="relogio">2:00</span><b id="pontos" aria-label="Pontos">0</b><button data-a="sair">Sair</button></div><div class="tempo"><i></i></div></div>`;
+  constructor(nivel, op) {
+    Object.assign(this, { nivel, op, n:NIVEIS[nivel], tempo:DURACAO, pausa:0, pontos:0, acertos:0, sequencia:0, blocos:[], saiu:0, espera:99, tempos:[], treino:[], erradas:new Map(), ultimas:[], acabou:false });
+    tela.innerHTML=`<div class="jogo solo"><div class="placar"><span class="quem">${jogador.icone} ${esc(jogador.nome)} Nível ${nivel}${op?`, treino de ${NOMES_OP[op].toLowerCase()}`:""}</span><span id="seq"></span><span id="relogio">2:00</span><b id="pontos" aria-label="Pontos">0</b><button data-a="sair">Sair</button></div><div class="tempo"><i></i></div></div>`;
     this.lado=new Lado("azul",(l,n)=>this.responder(n)); $(".jogo").append(this.lado.el); this.lado.info.textContent="Digite o resultado e toque no ✔";
   }
   get lados() { return [this.lado]; }
   soltar() {
     const i=this.treino.findIndex(t=>t.em<=this.saiu), usada=c=>this.blocos.some(b=>b.resposta===c.resposta);
     let c; if (i>=0 && !usada(this.treino[i])) c=this.treino.splice(i,1)[0];
-    else c=novaConta(this.ano,this.op,1-this.tempo/DURACAO,c=>usada(c)||this.ultimas.includes(c.texto));
+    else c=novaConta(this.nivel,this.op,1-this.tempo/DURACAO,c=>usada(c)||this.ultimas.includes(c.texto));
     // Duas contas com o mesmo resultado na tela confundiriam qual foi respondida.
     if (usada(c)) return;
     this.saiu++; this.espera=0; this.ultimas=[...this.ultimas,c.texto].slice(-6);
@@ -74,17 +75,24 @@ class Solo {
     if (livre && this.blocos.length<this.n.max && (this.espera>=this.n.intervalo/ritmo || !this.blocos.length&&this.espera>.5)) this.soltar();
   }
   terminar() {
-    this.acabou=true; clearTimeout(this.tFala); const chave=`${this.ano}${this.op}`, antes=recordes[chave]||0, novo=this.pontos>antes;
-    if (novo) { recordes[chave]=this.pontos; try { localStorage.setItem(CHAVE,JSON.stringify(recordes)); } catch {} }
-    const media=this.tempos.length ? this.tempos.reduce((s,t)=>s+t,0)/this.tempos.length : 0; nota([523,659,784,1047],.3);
-    telaFim(`<h2>${novo?"Novo recorde!":this.acertos?"Muito bem!":"Vamos tentar de novo?"}</h2><div class="pontao">${this.pontos}</div><p>${this.acertos} ${this.acertos===1?"conta certa":"contas certas"}${media?`, em média ${media.toFixed(1).replace(".",",")} s cada`:""}. Recorde: ${Math.max(antes,this.pontos)}</p>`, this.erradas);
+    this.acabou=true; clearTimeout(this.tFala); nota([523,659,784,1047],.3); const n=this.nivel;
+    const media=this.tempos.length ? this.tempos.reduce((s,t)=>s+t,0)/this.tempos.length : 0, feito=`${this.acertos} ${this.acertos===1?"conta certa":"contas certas"}${media?`, em média ${media.toFixed(1).replace(".",",")} s cada`:""}.`;
+    const fim=(titulo,linha,prox)=>telaFim(`<h2>${titulo}</h2><div class="pontao">${this.pontos}</div><p>${feito} ${linha}</p>`, this.erradas, prox);
+    if (this.op) {
+      const chave=`${n}${this.op}`, antes=recordes[chave]||0, novo=this.pontos>antes;
+      if (novo) { recordes[chave]=this.pontos; try { localStorage.setItem(CHAVE_TREINO,JSON.stringify(recordes)); } catch {} }
+      return fim(novo?"Novo recorde no treino!":this.acertos?"Bom treino!":"Vamos tentar de novo?",`Seu recorde neste treino é ${Math.max(antes,this.pontos)}.`);
+    }
+    const passou=this.acertos>=META, antes=registrar(n,this.pontos,passou), recorde=this.pontos>antes.melhor, ultimo=n===TODOS.at(-1), falta=META-this.acertos;
+    fim(passou&&!antes.passou?(ultimo?"Você passou por todos os níveis!":`Nível ${n} completo!`):recorde?"Novo recorde!":this.acertos?"Muito bem!":"Vamos tentar de novo?",
+      niveis[n].passou?(recorde?"":`Seu melhor neste nível é ${niveis[n].melhor}.`):`${falta===1?"Faltou 1 conta certa":`Faltaram ${falta} contas certas`} para passar de nível.`, niveis[n].passou&&!ultimo?n+1:0);
   }
 }
 
 /* ---------- duelo: a mesma conta cai para os dois ---------- */
 class Duelo {
-  constructor(ano, op, juntos) {
-    Object.assign(this, { ano, op, n:ANOS[ano], tempo:DURACAO, pausa:3.4, corda:0, conta:null, entre:0, erradas:new Map(), ultimas:[], rodada:0, ouro:false, acabou:false });
+  constructor(nivel, op, juntos) {
+    Object.assign(this, { nivel, op, n:NIVEIS[nivel], tempo:DURACAO, pausa:3.4, corda:0, conta:null, entre:0, erradas:new Map(), ultimas:[], rodada:0, ouro:false, acabou:false });
     this.a=new Lado("azul",(l,n)=>this.responder(l,n)); this.v=new Lado("vermelho",(l,n)=>this.responder(l,n)); this.lados=[this.a,this.v];
     const marcas=Array.from({length:PASSOS*2+1},(_,i)=>`<i class="marca" style="--m:${14+72*i/(PASSOS*2)}%"></i>`).join("");
     tela.innerHTML=`<div class="jogo duelo ${juntos?"juntos":""}"><div class="faixa"><div class="corda"></div>${marcas}<div class="no">🚩</div><button class="sair" data-a="sair">Sair</button></div></div>`;
@@ -94,7 +102,7 @@ class Duelo {
   mostrar() { $(".no").style.setProperty("--pos",`${50+this.sentido*this.corda*36/PASSOS}%`); const nomes={azul:"Azul",vermelho:"Vermelho"}; for(const l of this.lados) l.info.innerHTML=`<span><b>${nomes[l.cor]}</b> · ${l.acertos} ${l.acertos===1?"ponto":"pontos"}</span><span class="rel"></span>`; }
   dizer(f) { for(const l of this.lados) l.fala.textContent=f(l); }
   soltar() {
-    const c=novaConta(this.ano,this.op,Math.min(1,1-this.tempo/DURACAO),x=>this.ultimas.includes(x.texto)); this.ultimas=[...this.ultimas,c.texto].slice(-6);
+    const c=novaConta(this.nivel,this.op,Math.min(1,1-this.tempo/DURACAO),x=>this.ultimas.includes(x.texto)); this.ultimas=[...this.ultimas,c.texto].slice(-6);
     this.dizer(()=>""); this.rodada++; const cor=CORES[this.rodada%6];
     this.conta={...c,p:0}; for(const l of this.lados) { l.el.classList.remove("certo"); l.limpar(); l.trava=0; l.el.classList.remove("travado"); l.bloco=l.criar(c,cor); l.posicionar(l.bloco,.5); }
   }
@@ -122,28 +130,30 @@ class Duelo {
   }
 }
 
+let tRecado; function recado(t) { const r=document.getElementById("recado"); r.textContent=t; r.classList.add("ver"); clearTimeout(tRecado); tRecado=setTimeout(()=>r.classList.remove("ver"),2600); }
+
 /* ---------- laço, teclado e telas ---------- */
-let jogo=null, ano=1, op="", juntos=false, modo="solo", ultimo=0;
+let jogo=null, nivel=1, op="", juntos=false, modo="solo", ultimo=0;
 function quadro(agora) { if(!jogo||jogo.acabou) return; const dt=Math.min(.1,(agora-ultimo)/1000||0); ultimo=agora; jogo.passo(dt); requestAnimationFrame(quadro); }
-function comecar() { nota([523],.08); jogo = modo==="solo" ? new Solo(ano,op) : new Duelo(ano,op,juntos); ultimo=performance.now(); requestAnimationFrame(quadro); }
-function telaFim(topo, erradas) { tela.innerHTML=`<div class="pagina centro">${topo}${erradas.size?`<div class="cartao"><p style="margin-bottom:10px">Para treinar:</p><div class="palavras">${[...erradas].slice(-6).map(([t,r])=>`<span>${t} = ${r}</span>`).join("")}</div></div>`:""}<div class="fila"><button class="botao principal" data-a="jogar">Jogar de novo</button><button class="botao" data-a="preparar">Mudar as contas</button><button class="botao" data-a="inicio">Início</button></div></div>`; }
+function comecar() { nota([523],.08); jogo = modo==="solo" ? new Solo(nivel,op) : new Duelo(nivel,op,juntos); ultimo=performance.now(); requestAnimationFrame(quadro); }
+function telaFim(topo, erradas, proximo=0) { tela.innerHTML=`<div class="pagina centro">${topo}${erradas.size?`<div class="cartao"><p style="margin-bottom:10px">Para treinar:</p><div class="palavras">${[...erradas].slice(-6).map(([t,r])=>`<span>${t} = ${r}</span>`).join("")}</div></div>`:""}<div class="fila">${proximo?`<button class="botao principal" data-a="nivel" data-v="${proximo}">Ir para o nível ${proximo}</button>`:""}<button class="botao ${proximo?"":"principal"}" data-a="jogar">Jogar de novo</button><button class="botao" data-a="preparar">Mudar as contas</button>${modo==="solo"?botaoRanking():""}<button class="botao" data-a="inicio">Níveis</button></div></div>`; }
 const abas = (acao, lista, atual) => `<div class="abas">${lista.map(([v,t])=>`<button data-a="${acao}" data-v="${v}" aria-pressed="${String(atual)===String(v)}">${t}</button>`).join("")}</div>`;
 const telas = {
-  inicio() { tela.innerHTML=`<div class="pagina inicio"><div><h1>Contas Caindo</h1><p style="font-size:22px">Resolva a conta antes que ela chegue ao chão. Qual é o seu ano?</p></div><div class="grade">${[1,2,3,4,5].map((a,i)=>`<button class="peca" style="--c:${CORES[i]}" data-a="ano" data-v="${a}"><span class="num">${a}º</span>ano</button>`).join("")}</div><div class="fila"><button class="botao" data-a="hub">Outros jogos</button></div></div>`; },
+  inicio() { tela.innerHTML=`<div class="pagina inicio"><div><h1>Contas Caindo</h1><p style="font-size:22px">${saudacao()}Resolva a conta antes que ela chegue ao chão.</p></div><div class="grade">${pecasDosNiveis(CORES)}</div><div class="fila">${botaoRanking()}<button class="botao" data-a="hub">← Outros jogos</button></div></div>`; },
   preparar() {
-    const solo=modo==="solo", rec=recordes[`${ano}${op}`];
-    tela.innerHTML=`<div class="pagina"><div class="topo"><button class="botao" data-a="inicio">Voltar</button><h2>${ano}º ano</h2></div>
+    const solo=modo==="solo", rec=op?recordes[`${nivel}${op}`]:niveis[nivel]?.melhor;
+    tela.innerHTML=`<div class="pagina"><div class="topo"><button class="botao" data-a="inicio">← Voltar</button><h2>Nível ${nivel}</h2></div>
     <div class="escolha"><p>Como vocês vão jogar?</p>${abas("modo",[["solo","🙂 Um aluno"],["duelo","⚔️ Duelo no mesmo tablet"]],modo)}</div>
-    <div class="escolha"><p>Quais contas?</p>${abas("op",["",...ANOS[ano].ops].map(o=>[o,o?`${o} ${NOMES_OP[o]}`:NOMES_OP[o]]),op)}</div>
+    <div class="escolha"><p>Quais contas?</p>${abas("op",["",...NIVEIS[nivel].ops].map(o=>[o,o?`${o} ${NOMES_OP[o]}`:NOMES_OP[o]]),op)}</div>
     ${solo?"":`<div class="escolha"><p>Onde cada um fica?</p>${abas("lugar",[["0","Frente a frente, tablet na mesa"],["1","Lado a lado, computador ou tela grande"]],juntos?"1":"0")}</div>`}
-    <div class="cartao"><p>${solo?`São 2 minutos. Digite o resultado e toque no ✔. Quanto mais alto o bloco, mais pontos.${rec?` Recorde neste aparelho: <b>${rec}</b>.`:""}`:`A mesma conta cai para os dois. Quem acertar primeiro puxa a corda. Errou? O teclado trava por um instante. Vence quem puxar a corda até o fim ou estiver na frente depois de 2 minutos.`}</p></div>
+    <div class="cartao"><p>${solo?`São 2 minutos. Digite o resultado e toque no ✔. Quanto mais alto o bloco, mais pontos.${op?" Este é um treino: para passar de nível e ganhar pontos no ranking, escolha Misturado.":niveis[nivel]?.passou?"":` Acerte ${META} contas para passar de nível.`}${rec?` Seu recorde: <b>${rec}</b>.`:""}`:`A mesma conta cai para os dois. Quem acertar primeiro puxa a corda. Errou? O teclado trava por um instante. Vence quem puxar a corda até o fim ou estiver na frente depois de 2 minutos. O duelo não conta para o ranking.`}</p></div>
     <div class="fila"><button class="botao principal" data-a="jogar">Começar</button></div></div>`;
   }
 };
 const acoes = {
   hub(){ location.href="../jogos.html"; },
   inicio(){ jogo=null; telas.inicio(); }, preparar(){ jogo=null; telas.preparar(); },
-  ano(v){ ano=+v; if(!ANOS[ano].ops.includes(op)) op=""; telas.preparar(); }, op(v){ op=v; telas.preparar(); }, modo(v){ modo=v; telas.preparar(); }, lugar(v){ juntos=v==="1"; telas.preparar(); },
+  nivel(v){ if(!aberto(+v)) return recado(avisoFechado()); nivel=+v; if(!NIVEIS[nivel].ops.includes(op)) op=""; acoes.preparar(); }, ranking(){ jogo=null; abrirRanking(); }, aba: mostrarRanking, op(v){ op=v; telas.preparar(); }, modo(v){ modo=v; telas.preparar(); }, lugar(v){ juntos=v==="1"; telas.preparar(); },
   jogar(){ comecar(); },
   sair(_,b){ if(b.dataset.certeza) { if(jogo) jogo.acabou=true; clearTimeout(jogo?.tFala); acoes.preparar(); } else { b.dataset.certeza=1; b.textContent="Sair mesmo?"; setTimeout(()=>{ delete b.dataset.certeza; b.textContent="Sair"; },2500); } }
 };
@@ -164,3 +174,4 @@ document.addEventListener("keydown",e=>{
   if (t===null) return; e.preventDefault(); if(e.repeat) return; (num && jogo.v || jogo.lados[0]).tecla(t);
 });
 telas.inicio();
+sincronizar().then(()=>{ if(!jogo && $(".inicio")) telas.inicio(); }).catch(()=>{});

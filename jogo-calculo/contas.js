@@ -1,6 +1,6 @@
 "use strict";
-// Contas de cada ano. f vai de 0 (começo da partida, mais fácil) a 1 (fim, mais difícil).
-const ANOS = {
+// Contas de cada nível. f vai de 0 (começo da partida, mais fácil) a 1 (fim, mais difícil).
+const NIVEIS = {
   1: { queda: 15, intervalo: 5.5, max: 2, ops: ["+","−"] },
   2: { queda: 14, intervalo: 5, max: 2, ops: ["+","−"] },
   3: { queda: 14, intervalo: 4.5, max: 3, ops: ["+","−","×","÷"] },
@@ -29,10 +29,10 @@ const GERAR = {
        "÷": f => { const b=inteiro(3,9); return [b*(Math.random()<.2+f*.5 ? (Math.random()<.5?inteiro(11,20):inteiro(2,9)*10) : inteiro(4,10)),b]; } }
 };
 const CALCULAR = { "+":(a,b)=>a+b, "−":(a,b)=>a-b, "×":(a,b)=>a*b, "÷":(a,b)=>a/b };
-function novaConta(ano, op, f, evitar = () => false) {
+function novaConta(nivel, op, f, evitar = () => false) {
   let c;
   for (let i=0; i<60; i++) {
-    const o = op || umDe(ANOS[ano].ops), [a,b] = GERAR[ano][o](f);
+    const o = op || umDe(NIVEIS[nivel].ops), [a,b] = GERAR[nivel][o](f);
     c = { texto:`${a} ${o} ${b}`, resposta:CALCULAR[o](a,b) };
     if (!evitar(c)) return c;
   }

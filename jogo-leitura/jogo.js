@@ -1,29 +1,9 @@
 "use strict";
 const DURACAO = 120, CHEFE_EM = 35, META = 10;
 const tela = document.getElementById("tela"), $ = s => tela.querySelector(s);
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const sorteio = l => { l=[...l]; for (let i=l.length-1;i>0;i--) { const j=Math.random()*(i+1)|0; [l[i],l[j]]=[l[j],l[i]]; } return l; };
 
-/* ---------- quem está jogando ---------- */
-// O aluno é quem entrou no site (conta.js guarda em "quem-v1"); o progresso fica neste aparelho, separado por aluno.
-let quem = null; try { quem = JSON.parse(localStorage.getItem("quem-v1")); } catch {}
-if (!quem) location.replace("../");
-const jogador = { nome:quem?.nome || "", icone:quem?.icone || "", turma:quem?.ano ? `${quem.ano}º ano ${quem.letra}` : "" };
-const CHAVE = "blocos-v1-" + [quem?.tipo, quem?.nome, quem?.ano, quem?.letra, quem?.icone].filter(Boolean).join("-");
-// niveis[n] = { melhor, passou }
-let niveis = {}; try { niveis = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch {}
-function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(niveis)); } catch {} }
 try { localStorage.removeItem("prototipo-blocos-v2"); } catch {}   // apaga os alunos inventados do protótipo
-// Todos começam no nível 1, de qualquer ano. Um nível só abre depois de passar por todos os anteriores.
-const TODOS = Object.keys(NIVEIS).map(Number), aberto = n => TODOS.every(i => i >= n || niveis[i]?.passou);
-
-// Junta o que está no aparelho com o que está no banco: vale sempre o melhor. Sem internet, fica para a próxima vez.
-async function sincronizar() {
-  if (quem?.tipo !== "aluno") return;
-  const r = await conta.pedir("pontuar", { jogo:"leitura", nome:quem.nome, icone:quem.icone, niveis });
-  for (const [n,v] of Object.entries(r.niveis)) { const m=niveis[n]; niveis[n]={ melhor:Math.max(v.melhor,m?.melhor||0), passou:v.passou||!!m?.passou }; }
-  salvar();
-}
 
 /* ---------- som e voz ---------- */
 let ctx;
@@ -48,7 +28,7 @@ function semMicrofone(motivo) { if (!partida||partida.acabou) return; partida.pa
 let tRecado; function recado(t) { const r=document.getElementById("recado"); r.textContent=t; r.classList.add("ver"); clearTimeout(tRecado); tRecado=setTimeout(()=>r.classList.remove("ver"),2600); }
 
 /* ---------- partida ---------- */
-let partida=null, nivel=1, aba="alunos", dadosRanking=null;
+let partida=null, nivel=1;
 class Partida {
   constructor(nivel) {
     Object.assign(this,{nivel,n:NIVEIS[nivel],tempo:DURACAO,pontos:0,acertos:0,sequencia:0,blocos:[],saiu:0,espera:99,gelo:0,tempos:[],pausa:true,treino:[],erradas:{},fila:[],lido:{},chefe:null,chefeFeito:false,acabou:false});
@@ -132,41 +112,26 @@ function comecar() {
 }
 function parar() { if(partida) partida.acabou=true; mic.desligar(); }
 function terminar() {
-  const p=partida, n=p.nivel, antes=niveis[n]||{melhor:0,passou:false}, passou=p.acertos>=META; parar();
-  const media=p.tempos.length?p.tempos.reduce((s,t)=>s+t,0)/p.tempos.length:0, recorde=p.pontos>antes.melhor;
-  niveis[n]={melhor:Math.max(antes.melhor,p.pontos),passou:antes.passou||passou}; salvar(); sincronizar().catch(()=>{}); nota([523,659,784,1047],.3);
+  const p=partida, n=p.nivel, passou=p.acertos>=META; parar();
+  const media=p.tempos.length?p.tempos.reduce((s,t)=>s+t,0)/p.tempos.length:0, antes=registrar(n,p.pontos,passou), recorde=p.pontos>antes.melhor;
+  nota([523,659,784,1047],.3);
   const dif=Object.keys(p.erradas), ultimo=n===TODOS.at(-1), abriu=niveis[n].passou&&!ultimo;
   const titulo=passou&&!antes.passou?(ultimo?"Você passou por todos os níveis!":`Nível ${n} completo!`):recorde?"Novo recorde!":`Muito bem${jogador.nome?", "+esc(jogador.nome):""}!`;
   const linha=niveis[n].passou?(recorde?"":`Seu melhor neste nível é ${niveis[n].melhor}.`):`Faltou ler ${META-p.acertos} ${META-p.acertos===1?"bloco":"blocos"} para passar de nível. Tente de novo!`;
-  tela.innerHTML=`<div class="pagina centro"><h2>${titulo}</h2><div class="pontao">${p.pontos}</div><p>${p.acertos} ${p.acertos===1?"bloco lido":"blocos lidos"}${media?`, em média ${media.toFixed(1).replace(".",",")} segundos cada`:""}.</p><p>${linha}</p>${dif.length?`<div class="cartao"><p>Palavras que caíram. Treine a leitura delas:</p><div class="palavras" style="margin-top:12px">${dif.map(d=>`<span>${esc(d)}</span>`).join("")}</div></div>`:""}<div class="fila">${abriu?`<button class="botao principal" data-a="nivel" data-v="${n+1}">Ir para o nível ${n+1}</button>`:""}<button class="botao ${abriu?"":"principal"}" data-a="preparar">Jogar de novo</button><button class="botao" data-a="ranking">🏆 Ranking</button><button class="botao" data-a="inicio">Níveis</button></div></div>`;
+  tela.innerHTML=`<div class="pagina centro"><h2>${titulo}</h2><div class="pontao">${p.pontos}</div><p>${p.acertos} ${p.acertos===1?"bloco lido":"blocos lidos"}${media?`, em média ${media.toFixed(1).replace(".",",")} segundos cada`:""}.</p><p>${linha}</p>${dif.length?`<div class="cartao"><p>Palavras que caíram. Treine a leitura delas:</p><div class="palavras" style="margin-top:12px">${dif.map(d=>`<span>${esc(d)}</span>`).join("")}</div></div>`:""}<div class="fila">${abriu?`<button class="botao principal" data-a="nivel" data-v="${n+1}">Ir para o nível ${n+1}</button>`:""}<button class="botao ${abriu?"":"principal"}" data-a="preparar">Jogar de novo</button>${botaoRanking()}<button class="botao" data-a="inicio">Níveis</button></div></div>`;
 }
 
 /* ---------- telas ---------- */
 const telas = {
-  inicio() { partida=null; const nome=[jogador.nome,jogador.turma].filter(Boolean).join(", "); tela.innerHTML=`<div class="pagina inicio"><div><h1>Jogo dos Blocos</h1><p style="font-size:22px">${nome?`${jogador.icone} ${esc(nome)}. `:""}Leia em voz alta antes que o bloco caia.</p></div><div class="grade">${TODOS.map((n,i)=>{ const ok=aberto(n), m=niveis[n]; return `<button class="peca ${ok?"":"fechado"}" style="--c:${CORES[i]}" data-a="nivel" data-v="${n}"><span class="num">${ok?n:"🔒"}</span>Nível ${n}<small>${m?.passou?"✓ ":""}${m?.melhor?m.melhor+" pontos":"&nbsp;"}</small></button>`; }).join("")}</div><div class="fila">${quem?.tipo==="livre"?"":`<button class="botao" data-a="ranking">🏆 Ranking</button>`}<button class="botao" data-a="hub">← Outros jogos</button></div></div>`; },
+  inicio() { partida=null; tela.innerHTML=`<div class="pagina inicio"><div><h1>Jogo dos Blocos</h1><p style="font-size:22px">${saudacao()}Leia em voz alta antes que o bloco caia.</p></div><div class="grade">${pecasDosNiveis(CORES)}</div><div class="fila">${botaoRanking()}<button class="botao" data-a="hub">← Outros jogos</button></div></div>`; },
   preparar() { const n=NIVEIS[nivel]; tela.innerHTML=`<div class="pagina centro"><div class="topo" style="align-self:flex-start"><button class="botao" data-a="inicio">← Voltar</button></div><h2>Nível ${nivel}: são 2 minutos!</h2><div class="cartao" style="max-width:680px;text-align:left"><p>Leia em voz alta antes que o bloco chegue ao chão.</p><p>⚡ Quanto mais rápido você ler, mais pontos ganha!</p>${n.especiais?"<p>⭐ vale o triplo, ❄️ congela tudo e 💥 limpa a tela. No final vem o bloco gigante, com um texto.</p>":""}<p>Se o bloco cair, a palavra volta para você treinar.</p>${niveis[nivel]?.passou?"":`<p>Leia ${META} blocos para passar de nível.</p>`}</div><div class="fila"><button class="botao principal" data-a="jogar">🎤 Começar a ler</button></div></div>`; },
-  async ranking() {
-    const topo=`<div class="topo"><button class="botao" data-a="inicio">← Voltar</button><h2>Ranking</h2></div>`;
-    tela.innerHTML=`<div class="pagina" id="rank">${topo}<p>Buscando os pontos…</p></div>`; dadosRanking=null;
-    try { await sincronizar(); dadosRanking=await conta.pedir("ranking",{jogo:"leitura"}); }
-    catch(e) { if($("#rank")) $("#rank p").textContent=e.semBanco?"O ranking ainda não está ligado.":e.message; return; }
-    if($("#rank")) mostrarRanking();
-  }
+  ranking: abrirRanking
 };
-function mostrarRanking() {
-  const d=dadosRanking, turmaTexto=`${d.ano}º ano ${d.letra}`, prof=quem.tipo==="professor";
-  const linha=(eu,pos,figura,cor,nome,sub,valor)=>`<li class="${eu?"eu":""}"><span class="pos">${pos}</span><span class="bicho" style="background:${cor}">${figura}</span><span>${esc(nome)}<small>${sub}</small></span><b>${valor}</b></li>`;
-  const itens=aba==="alunos"
-    ? d.alunos.map(a=>linha(a.eu,a.pontos?a.pos:"–",a.icone,a.cor==="rosa"?"#f7b2d9":"#8fd3f4",a.nome,a.niveis?`${a.niveis} ${a.niveis===1?"nível completo":"níveis completos"}`:"Ainda no nível 1",a.pontos))
-    : d.turmas.map(t=>linha(t.minha,t.pos,"🏫","transparent",`${d.ano}º ${t.letra}, turma de ${t.professor}`,`${t.jogaram} de ${t.alunos} já jogaram`,t.media));
-  const explica=aba==="alunos"?`Turma do ${turmaTexto}. Vale a soma do melhor de cada nível.${prof?"":" Aqui aparecem os cinco primeiros e você."}`:`Turmas do ${d.ano}º ano. Vale a média da turma inteira: quem ainda não jogou conta zero, então chame os colegas!`;
-  $("#rank").innerHTML=`<div class="topo"><button class="botao" data-a="inicio">← Voltar</button><h2>Ranking</h2></div><div class="abas">${[["alunos",prof?"Alunos da turma":"Minha turma"],["turmas","Turma contra turma"]].map(([v,t])=>`<button data-a="aba" data-v="${v}" aria-pressed="${aba===v}">${t}</button>`).join("")}</div><p>${explica}</p><ol class="lista">${itens.join("")||`<li style="display:block">Ninguém jogou ainda. Que tal ser o primeiro?</li>`}</ol>`;
-}
 const abrir = nome => { tela.scrollTop=0; telas[nome](); };
 const acoes = {
   hub(){ location.href="../jogos.html"; },
-  nivel(v){ if(!aberto(+v)) return recado(`Passe primeiro pelo nível ${TODOS.find(n=>!niveis[n]?.passou)}.`); nivel=+v; abrir("preparar"); },
-  aba(v){ aba=v; mostrarRanking(); },
+  nivel(v){ if(!aberto(+v)) return recado(avisoFechado()); nivel=+v; abrir("preparar"); },
+  aba: mostrarRanking,
   jogar(){ comecar(); }, ligarMic(){ mic.falhas=0; mic.ligar(); },
   sair(_,b){ if(b.dataset.certeza) { parar(); abrir("preparar"); } else { b.dataset.certeza=1; b.textContent="Sair mesmo?"; setTimeout(()=>{ delete b.dataset.certeza; b.textContent="Sair"; },2500); } }
 };
