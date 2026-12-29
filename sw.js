@@ -3,7 +3,7 @@
 // Cacheia todos os jogos do Hub para uso offline.
 // ============================================================
 
-const CACHE_NAME = "hub-jogos-v24";
+const CACHE_NAME = "hub-jogos-v25";
 const VOSK_CACHE = "vosk-model-v1";
 const IMAGE_CACHE = "hub-images-v1";
 
@@ -11,17 +11,17 @@ const STATIC_ASSETS = [
     "./",
     "./index.html",
     "./jogos.html",
-    "./hub.css?v=24",
+    "./hub.css?v=25",
     
     // Jogo de Leitura
     "./jogo-leitura/",
     "./jogo-leitura/index.html",
-    "./jogo-leitura/estilo.css?v=24",
-    "./jogo-leitura/dados.js?v=24",
-    "./jogo-leitura/leitura.js?v=24",
-    "./jogo-leitura/jogo.js?v=24",
-    "./jogo-leitura/vosk/rivais.js?v=24",
-    "./jogo-leitura/vosk/ouvido-vosk.js?v=24",
+    "./jogo-leitura/estilo.css?v=25",
+    "./jogo-leitura/dados.js?v=25",
+    "./jogo-leitura/leitura.js?v=25",
+    "./jogo-leitura/jogo.js?v=25",
+    "./jogo-leitura/vosk/rivais.js?v=25",
+    "./jogo-leitura/vosk/ouvido-vosk.js?v=25",
     
     // Jogo de Associação
     "./jogo-associacao/",
@@ -34,10 +34,10 @@ const STATIC_ASSETS = [
     // Outros jogos
     "./jogo-calculo/",
     "./jogo-calculo/index.html",
-    "./jogo-calculo/base.css?v=24",
-    "./jogo-calculo/calculo.css?v=24",
-    "./jogo-calculo/contas.js?v=24",
-    "./jogo-calculo/jogo.js?v=24",
+    "./jogo-calculo/base.css?v=25",
+    "./jogo-calculo/calculo.css?v=25",
+    "./jogo-calculo/contas.js?v=25",
+    "./jogo-calculo/jogo.js?v=25",
     "./jogo-quiz/index.html",
     "./jogo-balao/index.html",
     

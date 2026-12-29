@@ -147,7 +147,14 @@ const acoes = {
   jogar(){ comecar(); },
   sair(_,b){ if(b.dataset.certeza) { if(jogo) jogo.acabou=true; clearTimeout(jogo?.tFala); acoes.preparar(); } else { b.dataset.certeza=1; b.textContent="Sair mesmo?"; setTimeout(()=>{ delete b.dataset.certeza; b.textContent="Sair"; },2500); } }
 };
-tela.addEventListener("click",e=>{ const b=e.target.closest("[data-a]"); if(b) { tela.scrollTop=0; acoes[b.dataset.a](b.dataset.v,b); } });
+const acionar = b => { tela.scrollTop=0; acoes[b.dataset.a](b.dataset.v,b); };
+tela.addEventListener("click",e=>{ const b=e.target.closest("[data-a]"); if(b) acionar(b); });
+// O navegador só gera "click" para o primeiro dedo. Os outros dedos acionam os botões aqui,
+// para que uma criança com o dedo na tela não trave a outra.
+const dedos = new Map();
+tela.addEventListener("pointerdown",e=>{ const b=e.target.closest("[data-a]"); if(b && !e.isPrimary) dedos.set(e.pointerId,b); });
+tela.addEventListener("pointerup",e=>{ const b=dedos.get(e.pointerId); dedos.delete(e.pointerId); if(b?.isConnected && b.contains(document.elementFromPoint(e.clientX,e.clientY))) acionar(b); });
+tela.addEventListener("pointercancel",e=>dedos.delete(e.pointerId));
 tela.addEventListener("contextmenu",e=>{ if(jogo&&!jogo.acabou) e.preventDefault(); });
 // Teclado físico. No duelo: azul usa os números de cima; vermelho usa o teclado numérico da direita.
 document.addEventListener("keydown",e=>{
