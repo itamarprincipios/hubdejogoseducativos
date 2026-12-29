@@ -1,276 +1,62 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description"
-    content="Hub de Jogos Educacionais — escolha o jogo ideal para sua turma e torne o aprendizado mais dinâmico e divertido!" />
-  <meta name="theme-color" content="#0a0020" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-
-  <title>Hub de Jogos Educacionais 🎮</title>
-
-  <link rel="stylesheet" href="hub.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Jogos educacionais de leitura, palavras e matemática para alunos do 1º ao 5º ano.">
+  <meta name="theme-color" content="#c9ecf7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Plataforma Educacional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="hub.css?v=22">
 </head>
-
 <body>
-
-  <div class="hub-wrapper">
-
-    <!-- ══════════════════════════════════════
-         HEADER
-    ══════════════════════════════════════ -->
-    <header class="hub-header" role="banner">
-      <div class="hub-badge">Plataforma Educacional</div>
-      <div class="hub-logo" aria-hidden="true">🎓</div>
-      <h1 class="hub-title">Escolha o jogo</h1>
-      <p class="hub-subtitle">
-        Jogos interativos para tornar o aprendizado<br>
-        mais dinâmico e divertido em sala de aula!
-      </p>
+  <main class="pagina">
+    <header>
+      <h1>Escolha o jogo</h1>
+      <p>Plataforma Educacional: aprender brincando, do 1º ao 5º ano.</p>
     </header>
 
-    <!-- ══════════════════════════════════════
-         JOGOS DISPONÍVEIS
-    ══════════════════════════════════════ -->
-    <p class="hub-section-label">✅ Disponível agora</p>
-
-    <main id="hub-grid" class="hub-grid" role="main" aria-label="Lista de jogos">
-
-      <!-- ── Card 1: Jogo de Leitura com Blocos ── -->
-      <a
-        id="card-jogo-leitura"
-        class="game-card"
-        href="./jogo-leitura/"
-        aria-label="Jogar: Jogo de Leitura com Blocos"
-        title="Jogo de Leitura com Blocos"
-      >
-        <span class="card-tag">⭐ Destaque</span>
-
-        <div class="card-icon" aria-hidden="true">🎮</div>
-
-        <div class="card-info">
-          <h2 class="card-name">Jogo de Leitura com Blocos</h2>
-          <p class="card-desc">
-            Leia a palavra em voz alta antes que o bloco caia!<br>
-            Reconhecimento de voz offline — 1º ao 5º Ano.
-          </p>
-        </div>
-
-        <button class="card-cta" tabindex="-1" aria-hidden="true">
-          ▶ Jogar agora
-        </button>
+    <nav class="jogos" aria-label="Lista de jogos">
+      <a id="card-jogo-leitura" class="peca" style="--c:#ffd23f" href="./jogo-leitura/">
+        <span class="icone" aria-hidden="true">📖</span>
+        <h2>Leitura com Blocos</h2>
+        <p>Leia em voz alta antes que o bloco caia.</p>
+        <small>1º ao 5º ano</small>
       </a>
-
-      <!-- ── Card 2: Jogo de Cálculo Mental ── -->
-      <a
-        id="card-jogo-calculo"
-        class="game-card"
-        href="./jogo-calculo/"
-        aria-label="Jogar: Jogo de Cálculo Mental"
-        title="Jogo de Cálculo Mental"
-      >
-        <span class="card-tag" style="background:rgba(251,191,36,0.15);color:#fbbf24;border-color:rgba(251,191,36,0.4);">⚔️ Duelo</span>
-
-        <div class="card-icon" aria-hidden="true">🧮</div>
-
-        <div class="card-info">
-          <h2 class="card-name">Jogo de Cálculo Mental</h2>
-          <p class="card-desc">
-            Resolva a conta antes que ela caia! Jogue sozinho<br>
-            ou em duelo no mesmo tablet — 1º ao 5º Ano.
-          </p>
-        </div>
-
-        <button class="card-cta" tabindex="-1" aria-hidden="true">
-          ▶ Jogar agora
-        </button>
+      <a id="card-jogo-calculo" class="peca" style="--c:#ff9f8a" href="./jogo-calculo/">
+        <span class="icone" aria-hidden="true">🧮</span>
+        <h2>Cálculo Mental</h2>
+        <p>Resolva a conta antes que ela caia, sozinho ou em duelo.</p>
+        <small>1º ao 5º ano</small>
       </a>
-
-    </main>
-
-    <div class="hub-divider" role="separator" aria-hidden="true"></div>
-
-    <!-- ══════════════════════════════════════
-         JOGOS EM BREVE
-    ══════════════════════════════════════ -->
-    <p class="hub-section-label">🚀 Próximos Desafios</p>
-
-    <section class="hub-grid" aria-label="Mais jogos de leitura">
-
-      <!-- ── Card 3: Associação ── -->
-      <a
-        id="card-associacao"
-        href="jogo-associacao/"
-        class="game-card"
-        role="article"
-        aria-label="Jogo de Associação"
-      >
-        <div class="card-icon" aria-hidden="true">🧩</div>
-
-        <div class="card-info">
-          <h2 class="card-name">Mestre da Associação</h2>
-          <p class="card-desc">
-            Ligue o nome à figura e monte a palavra,<br>
-            letra por letra — 1º ao 3º Ano.
-          </p>
-        </div>
-
-        <button class="card-cta">
-          ▶ Jogar agora
-        </button>
+      <a id="card-associacao" class="peca" style="--c:#8fd3f4" href="./jogo-associacao/">
+        <span class="icone" aria-hidden="true">🧩</span>
+        <h2>Mestre da Associação</h2>
+        <p>Ligue o nome à figura e monte a palavra.</p>
+        <small>1º ao 3º ano</small>
       </a>
-
-      <!-- ── Card 4: Quiz ── -->
-      <a
-        id="card-quiz"
-        href="jogo-quiz/"
-        class="game-card"
-        role="article"
-        aria-label="Super Quiz de Leitura"
-      >
-        <div class="card-icon" aria-hidden="true">💡</div>
-
-        <div class="card-info">
-          <h2 class="card-name">Super Quiz de Leitura</h2>
-          <p class="card-desc">
-            Leia a palavra e escolha a imagem<br>
-            que combina. Teste seu vocabulário!
-          </p>
-        </div>
-
-        <button class="card-cta">
-          ▶ Jogar agora
-        </button>
+      <a id="card-quiz" class="peca" style="--c:#9be3a8" href="./jogo-quiz/">
+        <span class="icone" aria-hidden="true">💡</span>
+        <h2>Super Quiz de Leitura</h2>
+        <p>Leia a palavra e escolha a figura que combina.</p>
       </a>
-
-      <!-- ── Card 5: Estoura Balão ── -->
-      <a
-        id="card-balao"
-        href="jogo-balao/"
-        class="game-card"
-        role="article"
-        aria-label="Estoura Balão com Voz"
-      >
-        <div class="card-icon" aria-hidden="true">🎈</div>
-
-        <div class="card-info">
-          <h2 class="card-name">Estoura Balão com Voz</h2>
-          <p class="card-desc">
-            Fale o nome que está no balão para<br>
-            explodi-lo antes que ele suma!
-          </p>
-        </div>
-
-        <button class="card-cta">
-          ▶ Jogar agora
-        </button>
+      <a id="card-balao" class="peca" style="--c:#f7b2d9" href="./jogo-balao/">
+        <span class="icone" aria-hidden="true">🎈</span>
+        <h2>Estoura Balão com Voz</h2>
+        <p>Fale o nome que está no balão antes que ele suma.</p>
       </a>
+    </nav>
+  </main>
 
-    </section>
-
-  </div><!-- /.hub-wrapper -->
-
-  <!-- ══════════════════════════════════════
-       FOOTER
-  ══════════════════════════════════════ -->
-  <footer class="hub-footer" role="contentinfo">
-    <p>🎓 Hub de Jogos Educacionais &mdash; feito com ❤️ para professores e alunos</p>
-    <p style="margin-top: 6px; font-size: 11px; opacity: 0.6;">
-      100% offline &bull; Sem anúncios &bull; Gratuito
-    </p>
+  <footer>
+    <span>Desenvolvido por</span>
+    <img src="assets/images/ncircuits.png" width="234" height="207" alt="N Circuits Technologies">
   </footer>
 
-  <!-- Micro-interação: ripple -->
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-
-      // ── Ripple nos cards ativos ──────────────────────────
-      const activeCards = document.querySelectorAll('.game-card:not(.disabled)');
-      activeCards.forEach(card => {
-        card.addEventListener('click', function (e) {
-          const ripple = document.createElement('span');
-          const rect   = card.getBoundingClientRect();
-          const size   = Math.max(rect.width, rect.height);
-          const x      = e.clientX - rect.left - size / 2;
-          const y      = e.clientY - rect.top  - size / 2;
-          Object.assign(ripple.style, {
-            position:     'absolute',
-            width:        size + 'px',
-            height:       size + 'px',
-            left:         x + 'px',
-            top:          y + 'px',
-            borderRadius: '50%',
-            background:   'rgba(124, 58, 237, 0.35)',
-            transform:    'scale(0)',
-            animation:    'rippleAnim 0.55s ease-out forwards',
-            pointerEvents:'none',
-            zIndex:       '0',
-          });
-          card.appendChild(ripple);
-          setTimeout(() => ripple.remove(), 600);
-        });
-      });
-
-
-    });
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(e => console.warn('Falha no SW:', e));
   </script>
-
-  <!-- Global Service Worker Registration -->
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js')
-        .then(() => console.log('Global SW registrado'))
-        .catch(e => console.warn('Falha no SW:', e));
-    }
-  </script>
-
-  <!-- Estilos inline: ripple -->
-  <style>
-    @keyframes rippleAnim {
-      to { transform: scale(2.5); opacity: 0; }
-    }
-      font-family: 'Nunito', monospace;
-    }
-
-    .tree-body {
-      background: rgba(10, 4, 32, 0.95);
-      padding: 20px 24px;
-      margin: 0;
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 13px;
-      line-height: 1.9;
-      overflow-x: auto;
-      white-space: pre;
-    }
-
-    .t-dir    { color: #a78bfa; font-weight: 700; }
-    .t-file   { color: #e2e8f0; }
-    .t-branch { color: #4a3570; }
-    .t-comment{ color: #4ade80; opacity: 0.7; font-style: italic; }
-    .t-dim    { color: #6b4fa0; font-size: 11px; }
-    .t-soon   { color: #6b4fa0; }
-
-    .structure-tip {
-      background: rgba(124, 58, 237, 0.08);
-      border-top: 1px solid rgba(124, 58, 237, 0.15);
-      padding: 14px 20px;
-      font-size: 13px;
-      color: #a78bca;
-      line-height: 1.6;
-    }
-
-    .structure-tip code {
-      background: rgba(124, 58, 237, 0.2);
-      color: #c084fc;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-family: 'Courier New', monospace;
-      font-size: 12px;
-    }
-  </style>
-
 </body>
-
 </html>

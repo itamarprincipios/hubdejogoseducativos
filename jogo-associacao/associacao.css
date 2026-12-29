@@ -27,3 +27,8 @@
 .ligar .letras{--l:62px;flex-wrap:nowrap}
 .bolinhas i{flex:none}
 @media(max-width:560px){.montar .bolinhas{gap:4px}.bolinhas i{width:14px;height:14px;font-size:11px;line-height:14px}.montar .placar .quem{font-size:15px;white-space:normal;line-height:1.1}}
+/* tempo e pontos */
+.mesa{position:relative}.ganho{left:50%;top:38%;translate:-50% 0;animation:ganho 1.5s both}@keyframes ganho{0%{opacity:0;scale:.6}20%,70%{opacity:1;scale:1}100%{opacity:0;translate:-50% -50px}}
+#relogio{font-variant-numeric:tabular-nums}.pagina .pontao{font-size:clamp(54px,12vmin,100px)}
+@media(prefers-reduced-motion:reduce){.ganho{animation:none}}
+@media(max-width:560px){.montar .placar{flex-wrap:wrap;gap:6px 10px}.montar .placar .bolinhas{order:9;width:100%;justify-content:center}}

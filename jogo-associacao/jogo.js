@@ -1,8 +1,10 @@
 "use strict";
-const POR_FASE = 6, CHAVE = "associacao-v1", CORES = ["#ffd23f","#ff9f8a","#8fd3f4","#9be3a8","#f7b2d9","#ffc078"];
+const POR_FASE = 6, CHAVE = "associacao-v2", CORES = ["#ffd23f","#ff9f8a","#8fd3f4","#9be3a8","#f7b2d9","#ffc078"];
 const tela = document.getElementById("tela"), $ = s => tela.querySelector(s);
 const sorteio = l => { l=[...l]; for (let i=l.length-1;i>0;i--) { const j=Math.random()*(i+1)|0; [l[i],l[j]]=[l[j],l[i]]; } return l; };
-let melhores = {}; try { melhores = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch {}
+// melhores[nível] = { e: estrelas, p: pontos }. A primeira versão guardava só as estrelas.
+let melhores = {}; try { melhores = JSON.parse(localStorage.getItem(CHAVE)) || Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem("associacao-v1")) || {}).map(([n,e])=>[n,{e,p:0}])); } catch {}
+const relogioTexto = t => `${t/60|0}:${String(Math.floor(t)%60).padStart(2,"0")}`;
 let ctx;
 function nota(freqs, dur=.14) { try { ctx ||= new AudioContext(); ctx.resume(); freqs.forEach((f,i) => { const o=ctx.createOscillator(), g=ctx.createGain(), t=ctx.currentTime+i*.08; o.type="triangle"; o.frequency.value=f; g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.001,t+dur); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+dur); }); } catch {} }
 
@@ -17,22 +19,30 @@ function sortearPalavras(n) {
 }
 // Cada nível: liga 3 figuras aos nomes e depois monta esses mesmos nomes; repete com outras 3.
 const PASSOS = [[0,1,2],0,1,2,[3,4,5],3,4,5];
-const INTRUSAS = [0,0,0,1,2,2];   // letras a mais, que não fazem parte da palavra, em cada nível
-function comecar(n) { clearTimeout(relogio); fase={ n, lista:sortearPalavras(n), i:0, limpas:[] }; passo(); }
+const INTRUSAS = [0,0,2,2,3,3];   // letras a mais, que não fazem parte da palavra, em cada nível
+function comecar(n) { clearTimeout(relogio); fase={ n, lista:sortearPalavras(n), i:0, limpas:[], pontos:0, tempo:0, tempoPasso:0 }; passo(); }
 const imagem = ([p,f]) => f==="*" ? `<img src="${arquivo(p)}" alt="Figura" draggable="false">` : f;
 function passo() {
   const qual=PASSOS[fase.i], ligar=Array.isArray(qual), itens=(ligar?qual:[qual]).map(i=>fase.lista[i]);
   // "certas" é o que vai em cada vaga; "pecas" é o que aparece embaralhado embaixo.
   const certas=ligar?itens.map(i=>i[0]):[...itens[0][0]]; let pecas=[...certas];
   if (!ligar) { const outras=sorteio([..."ABCDEFGILMNOPRSTUV"].filter(l=>!semAcento(itens[0][0]).includes(l))); pecas.push(...outras.slice(0,INTRUSAS[fase.n])); }
-  const ordem=embaralhar(pecas,certas); Object.assign(fase,{ faltam:certas.length, total:certas.length, erros:0, errosSeguidos:0 });
+  const ordem=embaralhar(pecas,certas); Object.assign(fase,{ faltam:certas.length, total:certas.length, erros:0, errosSeguidos:0, tempoPasso:0, ligar });
   const vaga=(l,i)=>`<div class="vaga ${ligar?"nome":""}" data-l="${l}" style="--i:${i}"></div>`;
-  tela.innerHTML=`<div class="montar"><div class="placar"><button class="botao" data-a="niveis">Níveis</button><span class="quem">${ligar?"Ligue cada nome à figura":"Monte o nome da figura"}</span><span class="bolinhas" aria-label="Passo ${fase.i+1} de ${PASSOS.length}">${PASSOS.map((_,i)=>`<i class="${i===fase.i?"agora":i<fase.i?(fase.limpas[i]?"limpa":"feita"):""}">${fase.limpas[i]?"★":""}</i>`).join("")}</span></div>
+  tela.innerHTML=`<div class="montar"><div class="placar"><button class="botao" data-a="niveis">Níveis</button><span class="quem">${ligar?"Ligue cada nome à figura":"Monte o nome da figura"}</span><span id="relogio">${relogioTexto(fase.tempo)}</span><b id="pontos" aria-label="Pontos">${fase.pontos}</b><span class="bolinhas" aria-label="Passo ${fase.i+1} de ${PASSOS.length}">${PASSOS.map((_,i)=>`<i class="${i===fase.i?"agora":i<fase.i?(fase.limpas[i]?"limpa":"feita"):""}">${fase.limpas[i]?"★":""}</i>`).join("")}</span></div>
     <div class="mesa ${ligar?"ligar":""}" style="--n:${ligar?Math.max(...certas.map(c=>c.length)):certas.length};--m:${pecas.length}">${ligar
       ?`<div class="pares">${itens.map((it,i)=>`<div class="par"><div class="figura">${imagem(it)}</div>${vaga(it[0],i)}</div>`).join("")}</div>`
       :`<div class="figura">${imagem(itens[0])}</div><div class="vagas">${certas.map(vaga).join("")}</div>`}
     <div class="letras">${ordem.map((l,i)=>`<div class="letra ${ligar?"nome":""}" data-l="${l}" style="--c:${CORES[i%6]}">${l}</div>`).join("")}</div></div></div>`;
   for (const it of fase.lista) if (it[1]==="*") new Image().src=arquivo(it[0]);
+}
+// O relógio só anda enquanto o aluno está montando: para na comemoração e com a tela do tablet apagada.
+let antes = performance.now();
+setInterval(()=>{ const agora=performance.now(), dt=Math.min(.5,(agora-antes)/1000); antes=agora; if (!fase || !fase.faltam || document.hidden) return; fase.tempo+=dt; fase.tempoPasso+=dt; const r=$("#relogio"); if (r) r.textContent=relogioTexto(fase.tempo); },200);
+// Cada peça certa vale 10. Quem termina rápido pode dobrar; cada erro tira 5, para chutar não compensar.
+function pontosDoPasso() {
+  const base=fase.total*10, folga=4+fase.total*(fase.ligar?5:4), rapidez=Math.max(0,1-Math.max(0,fase.tempoPasso-folga*.25)/(folga*.75));
+  return Math.max(fase.total*2, base+Math.round(base*rapidez)-fase.erros*5);
 }
 const vagasLivres = () => [...tela.querySelectorAll(".vaga:not(.cheia)")];
 function vagaPerto(letra) {
@@ -53,13 +63,16 @@ function colocar(letra, vaga) {
 // Depois de 3 erros seguidos, mostra uma peça e o lugar dela.
 function dica() { fase.errosSeguidos=0; const v=vagasLivres()[0], l=tela.querySelector(`.letra:not(.usada)[data-l="${v.dataset.l}"]`); for (const e of [v,l]) { e.classList.remove("dica"); void e.offsetWidth; e.classList.add("dica"); setTimeout(()=>e.classList.remove("dica"),3000); } }
 function completar() {
+  const v=pontosDoPasso(), s=document.createElement("div"); fase.pontos+=v; $("#pontos").textContent=fase.pontos;
+  s.className="sobe ganho"; s.textContent=`${v>=fase.total*18?"⚡ ":""}+${v}`; $(".mesa").append(s);
   fase.limpas.push(fase.erros===0); $(".mesa").classList.add("pronta"); setTimeout(()=>nota([523,659,784,1047],.25),150);
   const desta=fase; relogio=setTimeout(()=>{ if (fase!==desta) return; if (++fase.i<PASSOS.length) passo(); else terminar(); },1700);
 }
 function terminar() {
-  const n=fase.n, c=fase.limpas.filter(Boolean).length, e=c===PASSOS.length?3:c>=5?2:1; if (e>(melhores[n]||0)) { melhores[n]=e; try { localStorage.setItem(CHAVE,JSON.stringify(melhores)); } catch {} }
+  const n=fase.n, c=fase.limpas.filter(Boolean).length, e=c===PASSOS.length?3:c>=5?2:1, antigo=melhores[n]||{e:0,p:0}, recorde=fase.pontos>antigo.p;
+  melhores[n]={e:Math.max(e,antigo.e),p:Math.max(fase.pontos,antigo.p)}; try { localStorage.setItem(CHAVE,JSON.stringify(melhores)); } catch {}
   const ultimo=n===NIVEIS.length-1;
-  tela.innerHTML=`<div class="pagina centro"><h2>${ultimo?"Você chegou ao último nível!":`Nível ${n+1} completo!`}</h2><div style="font-size:clamp(34px,8vmin,60px)">${"⭐".repeat(e)}</div><p>${e===3?"Tudo certo, sem nenhum erro!":"Você montou todas as palavras! Sem errar, ganha 3 estrelas."}</p>
+  tela.innerHTML=`<div class="pagina centro"><h2>${ultimo?"Você chegou ao último nível!":`Nível ${n+1} completo!`}</h2><div style="font-size:clamp(34px,8vmin,60px)">${"⭐".repeat(e)}</div><div class="pontao">${fase.pontos}</div><p>${recorde&&antigo.p?"Novo recorde! ":""}Tempo: ${relogioTexto(fase.tempo)}. Seu melhor neste nível: ${melhores[n].p}</p><p>${e===3?"Tudo certo, sem nenhum erro!":"Você montou todas as palavras! Sem errar, ganha 3 estrelas."}</p>
     <div class="palavras">${fase.lista.map(([p])=>`<span>${p}</span>`).join("")}</div>
     <div class="fila">${ultimo?"":`<button class="botao principal" data-a="jogar" data-v="${n+1}">Ir para o nível ${n+2}</button>`}<button class="botao" data-a="jogar" data-v="${n}">Jogar de novo</button><button class="botao" data-a="niveis">Níveis</button></div></div>`;
   fase=null;
@@ -91,7 +104,7 @@ tela.addEventListener("contextmenu",e=>{ if (fase) e.preventDefault(); });
 
 const acoes = {
   hub(){ location.href="../"; }, jogar(v){ comecar(+v); },
-  niveis(){ clearTimeout(relogio); fase=null; tela.innerHTML=`<div class="pagina inicio"><div><h1>Mestre da Associação</h1><p style="font-size:22px">Ligue cada nome à figura e depois monte o nome, letra por letra.</p></div><div class="grade niveis">${NIVEIS.map((n,i)=>`<button class="peca" style="--c:${CORES[i]}" data-a="jogar" data-v="${i}"><span class="num">${i+1}</span><small>${n.nome}</small><span class="estrelas">${"⭐".repeat(melhores[i]||0)}</span></button>`).join("")}</div><div class="fila"><button class="botao" data-a="hub">Outros jogos</button></div></div>`; }
+  niveis(){ clearTimeout(relogio); fase=null; tela.innerHTML=`<div class="pagina inicio"><div><h1>Mestre da Associação</h1><p style="font-size:22px">Ligue cada nome à figura e depois monte o nome, letra por letra. Quanto mais rápido, mais pontos!</p></div><div class="grade niveis">${NIVEIS.map((n,i)=>`<button class="peca" style="--c:${CORES[i]}" data-a="jogar" data-v="${i}"><span class="num">${i+1}</span><small>${n.nome}</small><span class="estrelas">${"⭐".repeat(melhores[i]?.e||0)}${melhores[i]?.p?` ${melhores[i].p}`:""}</span></button>`).join("")}</div><div class="fila"><button class="botao" data-a="hub">Outros jogos</button></div></div>`; }
 };
 tela.addEventListener("click",e=>{
   const b=e.target.closest("[data-a]"); if (b) { tela.scrollTop=0; return acoes[b.dataset.a](b.dataset.v); }

@@ -3,14 +3,14 @@
 // Cacheia todos os jogos do Hub para uso offline.
 // ============================================================
 
-const CACHE_NAME = "hub-jogos-v21";
+const CACHE_NAME = "hub-jogos-v22";
 const VOSK_CACHE = "vosk-model-v1";
 const IMAGE_CACHE = "hub-images-v1";
 
 const STATIC_ASSETS = [
     "./",
     "./index.html",
-    "./hub.css",
+    "./hub.css?v=22",
     
     // Jogo de Leitura
     "./jogo-leitura/",
@@ -25,10 +25,10 @@ const STATIC_ASSETS = [
     // Jogo de Associação
     "./jogo-associacao/",
     "./jogo-associacao/index.html",
-    "./jogo-associacao/base.css?v=21",
-    "./jogo-associacao/associacao.css?v=21",
-    "./jogo-associacao/palavras.js?v=21",
-    "./jogo-associacao/jogo.js?v=21",
+    "./jogo-associacao/base.css?v=22",
+    "./jogo-associacao/associacao.css?v=22",
+    "./jogo-associacao/palavras.js?v=22",
+    "./jogo-associacao/jogo.js?v=22",
     
     // Outros jogos
     "./jogo-calculo/",
