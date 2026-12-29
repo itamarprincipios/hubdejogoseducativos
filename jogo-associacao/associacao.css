@@ -1,0 +1,29 @@
+/* Mestre da Associação: só o que muda em relação ao visual dos outros jogos (base.css) */
+.niveis{grid-template-columns:repeat(3,1fr)}
+.niveis .peca small{line-height:1.2}.estrelas{font-size:16px;min-height:22px;letter-spacing:1px}
+@media(max-width:520px){.niveis{grid-template-columns:repeat(2,1fr)}}
+.montar{height:100%;display:flex;flex-direction:column;overflow:hidden;touch-action:none}
+.montar .placar .bolinhas{display:flex;gap:7px}.bolinhas i{width:20px;height:20px;border-radius:6px;background:#17324d2b;font:normal 15px/20px sans-serif;text-align:center}.bolinhas i.agora{outline:3px solid var(--azul)}.bolinhas i.feita{background:var(--verde)}.bolinhas i.limpa{background:var(--amarelo)}
+.mesa{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:8px;padding:10px;--t:min(92px,calc((100vw - 24px)/var(--n) - 8px),15vh)}
+.figura{flex:0 1 auto;min-height:0;height:min(42vh,88vw);aspect-ratio:1;max-width:88vw;background:#fff;border-radius:22px;box-shadow:0 7px 0 #0003;display:grid;place-items:center;overflow:hidden;padding:10px;font-size:min(28vh,56vw);line-height:1}
+.figura img{width:100%;height:100%;object-fit:contain;min-height:0;pointer-events:none}
+.vagas,.letras{display:flex;justify-content:center;gap:8px}
+.vaga,.letra{width:var(--t);height:var(--t);border-radius:12px;display:grid;place-items:center;flex:none;font:700 calc(var(--t)*.62)/1 Andika,Verdana,sans-serif}
+.vaga{border:4px dashed #17324d80;background:#ffffff99}
+.vaga.perto{border:4px solid var(--azul);background:#fff;scale:1.08}
+.vaga.cheia{border:0;background:var(--verde);color:#fff;box-shadow:0 5px 0 #0003}
+.letras{flex-wrap:wrap;gap:10px;min-height:calc(var(--l) + 12px);--l:clamp(54px,calc((100vw - 24px)/var(--m) - 10px),var(--t));max-width:98vw}
+.letra{width:var(--l);height:var(--l);font-size:calc(var(--l)*.62);background:var(--c);box-shadow:0 6px 0 #0003;cursor:grab;touch-action:none;position:relative;transition:translate .22s,scale .12s}
+.letra.pega{transition:none;scale:1.15;z-index:9;cursor:grabbing;box-shadow:0 14px 16px #0004}
+.letra.escolhida{outline:5px solid var(--azul)}.letra.usada{visibility:hidden}
+.letra.dica,.vaga.dica{animation:dica 1s 3}@keyframes dica{50%{scale:1.18;outline:6px solid var(--laranja)}}
+.pronta .vaga{animation:pula .5s calc(var(--i)*60ms) both}@keyframes pula{40%{translate:0 -16px}}
+@media(prefers-reduced-motion:reduce){.pronta .vaga,.letra.dica,.vaga.dica{animation:none}.letra{transition:none}.letra.dica,.vaga.dica{outline:6px solid var(--laranja)}}
+/* ligar nome e figura */
+.pares{display:grid;grid-template-columns:repeat(3,1fr);gap:min(3vw,26px)}
+.par{display:flex;flex-direction:column;align-items:center;gap:10px;--w:min(29vw,250px)}
+.par .figura{height:auto;width:min(var(--w),44vh);font-size:min(18vw,150px,27vh)}
+.nome{--w:min(29vw,250px);width:var(--w);height:clamp(52px,10vh,72px);font-size:min(34px,calc((var(--w) - 16px)/var(--n)/.74))}
+.ligar .letras{--l:62px;flex-wrap:nowrap}
+.bolinhas i{flex:none}
+@media(max-width:560px){.montar .bolinhas{gap:4px}.bolinhas i{width:14px;height:14px;font-size:11px;line-height:14px}.montar .placar .quem{font-size:15px;white-space:normal;line-height:1.1}}

@@ -3,7 +3,7 @@
 // Cacheia todos os jogos do Hub para uso offline.
 // ============================================================
 
-const CACHE_NAME = "hub-jogos-v20";
+const CACHE_NAME = "hub-jogos-v21";
 const VOSK_CACHE = "vosk-model-v1";
 const IMAGE_CACHE = "hub-images-v1";
 
@@ -25,8 +25,10 @@ const STATIC_ASSETS = [
     // Jogo de Associação
     "./jogo-associacao/",
     "./jogo-associacao/index.html",
-    "./jogo-associacao/style.css",
-    "./jogo-associacao/script.js",
+    "./jogo-associacao/base.css?v=21",
+    "./jogo-associacao/associacao.css?v=21",
+    "./jogo-associacao/palavras.js?v=21",
+    "./jogo-associacao/jogo.js?v=21",
     
     // Outros jogos
     "./jogo-calculo/",
@@ -64,7 +66,7 @@ self.addEventListener("fetch", (event) => {
     const url = event.request.url;
 
     // Imagens (Locais e Externas) → Cache-First
-    if (url.includes(".png") || url.includes(".jpg") || url.includes("unsplash.com")) {
+    if (url.includes(".png") || url.includes(".webp") || url.includes(".jpg") || url.includes("unsplash.com")) {
         event.respondWith(
             caches.open(IMAGE_CACHE).then(async cache => {
                 const cached = await cache.match(event.request);

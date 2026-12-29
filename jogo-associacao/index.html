@@ -1,69 +1,7 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Mestre da Associação 🧩</title>
-    <link rel="stylesheet" href="style.css?v=18">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
-</head>
-<body>
-    <div id="app">
-        <section id="screen-start" class="screen active">
-            <div class="card main-card">
-                <div class="icon-header">🧩</div>
-                <h1 class="title">Mestre da<br>Associação</h1>
-                <p class="subtitle">Complete os 5 níveis de desafio!</p>
-                
-                <div class="level-info">
-                    <p>🌟 Nível 1 ao 5</p>
-                    <p>🧩 +40 novas imagens</p>
-                </div>
-
-                <button id="btn-play" class="btn-primary">▶ Começar Jornada!</button>
-                
-                <div class="footer-links">
-                    <a href="../" class="link-hub">🏠 Voltar ao Hub</a>
-                </div>
-            </div>
-        </section>
-
-        <!-- Tela de Jogo -->
-        <section id="screen-game" class="screen">
-            <div class="game-header">
-                <button id="btn-back-menu" class="btn-icon">⬅</button>
-                <div class="game-stats">
-                    <span id="stat-progress">0 / 0</span>
-                </div>
-            </div>
-
-            <div class="game-container">
-                <div id="items-column" class="column">
-                    <!-- Imagens para arrastar -->
-                </div>
-                <div id="slots-column" class="column">
-                    <!-- Slots com nomes -->
-                </div>
-            </div>
-        </section>
-
-        <!-- Tela de Resultado -->
-        <section id="screen-result" class="screen">
-            <div class="card result-card">
-                <div class="result-icon">🏆</div>
-                <h2 class="result-title">Parabéns!</h2>
-                <p class="result-msg">Você completou todos os pares!</p>
-                <button id="btn-restart" class="btn-primary">🔄 Jogar Novamente</button>
-                <button id="btn-home" class="btn-secondary">🏠 Menu Inicial</button>
-            </div>
-        </section>
-    </div>
-
-    <script src="script.js?v=18"></script>
-    <script>
-        if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.register('/sw.js');
-        }
-    </script>
-</body>
-</html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mestre da Associação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css?v=21"><link rel="stylesheet" href="associacao.css?v=21"></head>
+<body><main id="tela"></main>
+<script src="palavras.js?v=21"></script><script src="jogo.js?v=21"></script><script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script></body></html>
