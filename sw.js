@@ -3,7 +3,7 @@
 // Cacheia todos os jogos do Hub para uso offline.
 // ============================================================
 
-const CACHE_NAME = "hub-jogos-v36";
+const CACHE_NAME = "hub-jogos-v37";
 const VOSK_CACHE = "vosk-model-v1";
 const IMAGE_CACHE = "hub-images-v1";
 

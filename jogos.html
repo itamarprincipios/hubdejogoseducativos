@@ -88,7 +88,10 @@
       if (!q) return location.replace("./");
       if (q.tipo === "livre") { document.getElementById("quem").textContent = "Aprender brincando, do 1º ao 5º ano."; return; }
       document.getElementById("quem").textContent = `${q.icone ? q.icone+" " : ""}${q.nome}, ${q.ano}º ano ${q.letra}`;
-      document.querySelectorAll("[data-anos]").forEach(c => c.hidden = !c.dataset.anos.includes(q.ano));
+      // O aluno vê só os jogos do ano dele. O professor vê todos, para demonstrar em aula o que quiser.
+      const prof = q.tipo === "professor";
+      if (prof) document.getElementById("quem").textContent += `. Você vê todos os jogos; seus alunos veem os do ${q.ano}º ano.`;
+      document.querySelectorAll("[data-anos]").forEach(c => c.hidden = !prof && !c.dataset.anos.includes(q.ano));
     };
     if (conta.lembrado()) mostrar(conta.lembrado());
     conta.quem().then(mostrar);
