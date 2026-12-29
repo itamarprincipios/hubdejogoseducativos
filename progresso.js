@@ -1,7 +1,7 @@
 "use strict";
 // Níveis e ranking, iguais em todos os jogos. Usa conta.js e a tela do jogo (#tela, .pagina, .abas, .lista).
-// <script src="../progresso.js" data-jogo="leitura" data-chave="blocos-v1-">
-const { jogo:JOGO, chave:INICIO_CHAVE } = document.currentScript.dataset;
+// <script src="../progresso.js" data-jogo="leitura" data-chave="blocos-v1-">   (data-niveis="6" se não forem cinco)
+const { jogo:JOGO, chave:INICIO_CHAVE, niveis:QUANTOS=5 } = document.currentScript.dataset;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 // O aluno é quem entrou no site (conta.js guarda em "quem-v1"); o progresso fica neste aparelho, separado por aluno.
 let quem = null; try { quem = JSON.parse(localStorage.getItem("quem-v1")); } catch {}
@@ -12,7 +12,7 @@ const CHAVE = INICIO_CHAVE + [quem?.tipo, quem?.nome, quem?.ano, quem?.letra, qu
 let niveis = {}; try { niveis = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch {}
 function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(niveis)); } catch {} }
 // Todos começam no nível 1, de qualquer ano. Um nível só abre depois de passar por todos os anteriores.
-const TODOS = [1,2,3,4,5], aberto = n => TODOS.every(i => i >= n || niveis[i]?.passou);
+const TODOS = Array.from({length:+QUANTOS},(_,i)=>i+1), aberto = n => TODOS.every(i => i >= n || niveis[i]?.passou);
 const avisoFechado = () => `Passe primeiro pelo nível ${TODOS.find(n=>!niveis[n]?.passou)}.`;
 const saudacao = () => { const nome=[jogador.nome,jogador.turma].filter(Boolean).join(", "); return nome ? `${jogador.icone} ${esc(nome)}. ` : ""; };
 const pecasDosNiveis = cores => TODOS.map((n,i)=>{ const ok=aberto(n), m=niveis[n]; return `<button class="peca ${ok?"":"fechado"}" style="--c:${cores[i]}" data-a="nivel" data-v="${n}"><span class="num">${ok?n:"🔒"}</span>Nível ${n}<small>${m?.passou?"✓ ":""}${m?.melhor?m.melhor+" pontos":"&nbsp;"}</small></button>`; }).join("");
@@ -20,14 +20,14 @@ const botaoRanking = () => quem?.tipo==="livre" ? "" : `<button class="botao" da
 // Guarda o resultado e manda para o banco. Devolve como estava antes.
 function registrar(n, pontos, passou) {
   const antes=niveis[n]||{melhor:0,passou:false};
-  niveis[n]={melhor:Math.max(antes.melhor,pontos),passou:antes.passou||passou}; salvar(); sincronizar().catch(()=>{});
+  niveis[n]={...antes,melhor:Math.max(antes.melhor,pontos),passou:antes.passou||passou}; salvar(); sincronizar().catch(()=>{});
   return antes;
 }
 // Junta o que está no aparelho com o que está no banco: vale sempre o melhor. Sem internet, fica para a próxima vez.
 async function sincronizar() {
   if (quem?.tipo !== "aluno") return;
   const r = await conta.pedir("pontuar", { jogo:JOGO, nome:quem.nome, icone:quem.icone, niveis });
-  for (const [n,v] of Object.entries(r.niveis)) { const m=niveis[n]; niveis[n]={ melhor:Math.max(v.melhor,m?.melhor||0), passou:v.passou||!!m?.passou }; }
+  for (const [n,v] of Object.entries(r.niveis)) { const m=niveis[n]; niveis[n]={ ...m, melhor:Math.max(v.melhor,m?.melhor||0), passou:v.passou||!!m?.passou }; }
   salvar();
 }
 

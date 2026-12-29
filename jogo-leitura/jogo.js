@@ -30,10 +30,16 @@ function semMicrofone(motivo) { if (!partida||partida.acabou) return; partida.pa
 let tRecado; function recado(t) { const r=document.getElementById("recado"); r.textContent=t; r.classList.add("ver"); clearTimeout(tRecado); tRecado=setTimeout(()=>r.classList.remove("ver"),2600); }
 
 /* ---------- partida ---------- */
+// Lembra o que este aluno leu nas últimas partidas (até metade do banco do nível), para a próxima trazer itens diferentes.
+let recentes={}; try { recentes=JSON.parse(localStorage.getItem(CHAVE+"-vistas"))||{}; } catch {}
+function lembrar(n, texto) { const l=(recentes[n]||[]).filter(t=>t!==texto); l.push(texto); recentes[n]=l.slice(-(NIVEIS[n].itens.length>>1)); }
+const guardarVistas = () => { try { localStorage.setItem(CHAVE+"-vistas",JSON.stringify(recentes)); } catch {} };
+// Sorteia com o que ele não viu na frente; o que viu há mais tempo vem antes do que acabou de ver.
+const ineditos = (n, l) => { const r=recentes[n]||[], quando=x=>r.indexOf(x.texto??x); return sorteio(l).sort((a,b)=>quando(a)-quando(b)); };
 let partida=null, nivel=1;
 class Partida {
   constructor(nivel) {
-    Object.assign(this,{nivel,n:NIVEIS[nivel],tempo:DURACAO,pontos:0,acertos:0,sequencia:0,blocos:[],saiu:0,espera:99,gelo:0,tempos:[],pausa:true,treino:[],erradas:{},filas:Object.fromEntries(FASES.map(f=>[f,sorteio(NIVEIS[nivel][f])])),lidas:new Set(),vistas:new Set(),dourada:false,lido:{},chefe:null,chefeFeito:false,acabou:false});
+    Object.assign(this,{nivel,n:NIVEIS[nivel],tempo:DURACAO,pontos:0,acertos:0,sequencia:0,blocos:[],saiu:0,espera:99,gelo:0,tempos:[],pausa:true,treino:[],erradas:{},filas:Object.fromEntries(FASES.map(f=>[f,ineditos(nivel,NIVEIS[nivel][f])])),lidas:new Set(),vistas:new Set(),dourada:false,lido:{},chefe:null,chefeFeito:false,acabou:false});
   }
   novaEscuta() { this.lido={}; if (this.chefe) this.chefe.bases={}; }
   // A partida cresce: palavras, depois pares, depois frases. A última é a frase dourada, antes do bloco gigante (ou do fim).
@@ -45,16 +51,17 @@ class Partida {
   proxima() {
     if (this.horaDourada && !this.dourada) {
       // De preferência, uma frase com palavras que o aluno acabou de ler, e que ainda não caiu nesta partida.
-      const novas=sorteio(this.n.frases.filter(x=>!this.vistas.has(x.texto)&&this.livre(x))), quantas=x=>partes(x.texto).filter(p=>p.length>2&&this.lidas.has(p)).length;
+      const novas=ineditos(this.nivel,this.n.frases).filter(x=>!this.vistas.has(x.texto)&&this.livre(x)), quantas=x=>partes(x.texto).filter(p=>p.length>2&&this.lidas.has(p)).length;
       if (!novas.length) return null;
-      this.dourada=true; return {...novas.reduce((m,x)=>quantas(x)>quantas(m)?x:m), tipo:"ouro"};
+      const ouro=novas.reduce((m,x)=>quantas(x)>quantas(m)?x:m); this.filas.frases=this.filas.frases.filter(x=>x!==ouro);
+      this.dourada=true; return {...ouro, tipo:"ouro"};
     }
     const i=this.treino.findIndex(t=>t.em<=this.saiu&&this.livre(t)); if (i>=0) return {...this.treino.splice(i,1)[0], volta:true};
     const fila=this.filas[this.fase], k=fila.findIndex(x=>this.livre(x)); return k<0 ? null : fila.splice(k,1)[0];
   }
   soltar() {
     const item=this.proxima(); if (!item) return;
-    this.vistas.add(item.texto);
+    this.vistas.add(item.texto); lembrar(this.nivel,item.texto);
     this.saiu++; this.espera=0;
     // Especiais em ordem fixa, para sorte não decidir o ranking.
     const tipo = item.tipo || (this.n.especiais && this.saiu%5===0 ? ["gelo","bomba"][(this.saiu/5-1)%2] : "");
@@ -85,7 +92,7 @@ class Partida {
   cacos(el) { if(matchMedia("(prefers-reduced-motion:reduce)").matches) return; const c=$(".campo").getBoundingClientRect(), r=el.getBoundingClientRect(); for(let i=0;i<10;i++){ const d=document.createElement("i"); d.className="caco"; d.style.cssText=`left:${r.left-c.left+Math.random()*r.width}px;top:${r.top-c.top+r.height/2}px;background:${CORES[i%6]}`; $(".campo").append(d); d.animate([{},{translate:`${(Math.random()-.5)*220}px ${80+Math.random()*140}px`,rotate:"300deg",opacity:0}],{duration:700,easing:"cubic-bezier(.2,.6,.6,1)"}); setTimeout(()=>d.remove(),700); } }
   chamarChefe() {
     [...this.blocos].forEach(b=>this.tirar(b)); this.chefeFeito=true;
-    const palavras=sorteio(this.n.textos)[0].split(" "), el=document.createElement("div"); el.className="bloco chefe";
+    const texto=ineditos(this.nivel,this.n.textos)[0]; lembrar(this.nivel,texto); const palavras=texto.split(" "), el=document.createElement("div"); el.className="bloco chefe";
     el.innerHTML=`<span class="selo">🏗️ Bloco gigante: leia o texto!</span>`+palavras.map(p=>`<span class="p">${esc(p)}</span>`).join(" ");
     this.chefe={el,palavras:palavras.map(p=>partes(p)[0]),lidas:new Set(),pos:0,bases:{},p:0};
     $(".campo").append(el); nota([392,392,523],.25);
@@ -126,7 +133,7 @@ function comecar() {
   tela.innerHTML=`<div class="jogo"><div class="placar"><span class="quem">${jogador.icone} ${esc(jogador.nome)} · Nível ${nivel}</span><span id="seq"></span><span id="relogio">2:00</span><b id="pontos" aria-label="Pontos">0</b></div><div class="tempo"><i></i></div><div class="campo"><div class="muro"></div></div><div class="ouvindo"><span class="luz"></span><span id="ouvi">Preparando o microfone…</span><button data-a="sair">Sair</button></div></div>`;
   if(SR) mic.ligar(); else semMicrofone("Abra no Chrome ou no Edge."); ultimo=performance.now(); requestAnimationFrame(quadro);
 }
-function parar() { if(partida) partida.acabou=true; mic.desligar(); }
+function parar() { if(partida) partida.acabou=true; guardarVistas(); mic.desligar(); }
 function terminar() {
   const p=partida, n=p.nivel, passou=p.acertos>=META; parar();
   const media=p.tempos.length?p.tempos.reduce((s,t)=>s+t,0)/p.tempos.length:0, antes=registrar(n,p.pontos,passou), recorde=p.pontos>antes.melhor;

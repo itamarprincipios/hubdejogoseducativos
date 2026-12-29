@@ -1,9 +1,9 @@
 "use strict";
-const POR_FASE = 6, CHAVE = "associacao-v2", CORES = ["#ffd23f","#ff9f8a","#8fd3f4","#9be3a8","#f7b2d9","#ffc078"];
+const POR_FASE = 6, CORES = ["#ffd23f","#ff9f8a","#8fd3f4","#9be3a8","#f7b2d9","#ffc078"];
 const tela = document.getElementById("tela"), $ = s => tela.querySelector(s);
 const sorteio = l => { l=[...l]; for (let i=l.length-1;i>0;i--) { const j=Math.random()*(i+1)|0; [l[i],l[j]]=[l[j],l[i]]; } return l; };
-// melhores[nível] = { e: estrelas, p: pontos }. A primeira versão guardava só as estrelas.
-let melhores = {}; try { melhores = JSON.parse(localStorage.getItem(CHAVE)) || Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem("associacao-v1")) || {}).map(([n,e])=>[n,{e,p:0}])); } catch {}
+// Níveis, pontos e ranking vêm de progresso.js: niveis[1 a 6] = { melhor, passou, e: estrelas }. As estrelas ficam só no aparelho.
+try { localStorage.removeItem("associacao-v1"); localStorage.removeItem("associacao-v2"); } catch {}   // progresso antigo, que era do tablet e não do aluno
 const relogioTexto = t => `${t/60|0}:${String(Math.floor(t)%60).padStart(2,"0")}`;
 let ctx;
 function nota(freqs, dur=.14) { try { ctx ||= new AudioContext(); ctx.resume(); freqs.forEach((f,i) => { const o=ctx.createOscillator(), g=ctx.createGain(), t=ctx.currentTime+i*.08; o.type="triangle"; o.frequency.value=f; g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.001,t+dur); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+dur); }); } catch {} }
@@ -20,9 +20,7 @@ function sortearPalavras(n) {
 // Cada nível: liga 3 figuras aos nomes e depois monta esses mesmos nomes; repete com outras 3.
 const PASSOS = [[0,1,2],0,1,2,[3,4,5],3,4,5];
 const INTRUSAS = [0,0,2,2,3,3];   // letras a mais, que não fazem parte da palavra, em cada nível
-// Um nível só abre depois de completar todos os anteriores.
-const aberto = n => { for (let i=0;i<n;i++) if (!melhores[i]?.e) return false; return true; };
-function comecar(n) { if (!aberto(n)) return; clearTimeout(relogio); fase={ n, lista:sortearPalavras(n), i:0, limpas:[], pontos:0, tempo:0, tempoPasso:0 }; passo(); }
+function comecar(n) { if (!aberto(n+1)) return; clearTimeout(relogio); fase={ n, lista:sortearPalavras(n), i:0, limpas:[], pontos:0, tempo:0, tempoPasso:0 }; passo(); }
 const imagem = ([p,f]) => f==="*" ? `<img src="${arquivo(p)}" alt="Figura" draggable="false">` : f;
 function passo() {
   const qual=PASSOS[fase.i], ligar=Array.isArray(qual), itens=(ligar?qual:[qual]).map(i=>fase.lista[i]);
@@ -71,12 +69,12 @@ function completar() {
   const desta=fase; relogio=setTimeout(()=>{ if (fase!==desta) return; if (++fase.i<PASSOS.length) passo(); else terminar(); },1700);
 }
 function terminar() {
-  const n=fase.n, c=fase.limpas.filter(Boolean).length, e=c===PASSOS.length?3:c>=5?2:1, antigo=melhores[n]||{e:0,p:0}, recorde=fase.pontos>antigo.p;
-  melhores[n]={e:Math.max(e,antigo.e),p:Math.max(fase.pontos,antigo.p)}; try { localStorage.setItem(CHAVE,JSON.stringify(melhores)); } catch {}
+  const n=fase.n, c=fase.limpas.filter(Boolean).length, e=c===PASSOS.length?3:c>=5?2:1, antigo=registrar(n+1,fase.pontos,true), recorde=fase.pontos>antigo.melhor;
+  niveis[n+1].e=Math.max(e,antigo.e||0); salvar();
   const ultimo=n===NIVEIS.length-1;
-  tela.innerHTML=`<div class="pagina centro"><h2>${ultimo?"Você chegou ao último nível!":`Nível ${n+1} completo!`}</h2><div style="font-size:clamp(34px,8vmin,60px)">${"⭐".repeat(e)}</div><div class="pontao">${fase.pontos}</div><p>${recorde&&antigo.p?"Novo recorde! ":""}Tempo: ${relogioTexto(fase.tempo)}. Seu melhor neste nível: ${melhores[n].p}</p><p>${e===3?"Tudo certo, sem nenhum erro!":"Você montou todas as palavras! Sem errar, ganha 3 estrelas."}</p>
+  tela.innerHTML=`<div class="pagina centro"><h2>${ultimo?"Você chegou ao último nível!":`Nível ${n+1} completo!`}</h2><div style="font-size:clamp(34px,8vmin,60px)">${"⭐".repeat(e)}</div><div class="pontao">${fase.pontos}</div><p>${recorde&&antigo.melhor?"Novo recorde! ":""}Tempo: ${relogioTexto(fase.tempo)}. Seu melhor neste nível: ${niveis[n+1].melhor}</p><p>${e===3?"Tudo certo, sem nenhum erro!":"Você montou todas as palavras! Sem errar, ganha 3 estrelas."}</p>
     <div class="palavras">${fase.lista.map(([p])=>`<span>${p}</span>`).join("")}</div>
-    <div class="fila">${ultimo?"":`<button class="botao principal" data-a="jogar" data-v="${n+1}">Ir para o nível ${n+2}</button>`}<button class="botao" data-a="jogar" data-v="${n}">Jogar de novo</button><button class="botao" data-a="niveis">Níveis</button></div></div>`;
+    <div class="fila">${ultimo?"":`<button class="botao principal" data-a="jogar" data-v="${n+1}">Ir para o nível ${n+2}</button>`}<button class="botao" data-a="jogar" data-v="${n}">Jogar de novo</button>${botaoRanking()}<button class="botao" data-a="niveis">Níveis</button></div></div>`;
   fase=null;
 }
 
@@ -104,17 +102,17 @@ function soltar(e, cancelado) {
 tela.addEventListener("pointerup",e=>soltar(e,false)); tela.addEventListener("pointercancel",e=>soltar(e,true));
 tela.addEventListener("contextmenu",e=>{ if (fase) e.preventDefault(); });
 
+let tRecado; function recado(t) { const r=document.getElementById("recado"); r.textContent=t; r.classList.add("ver"); clearTimeout(tRecado); tRecado=setTimeout(()=>r.classList.remove("ver"),2600); }
 const acoes = {
-  trancado(_,b){ nota([220,175],.18); b.classList.remove("treme"); void b.offsetWidth; b.classList.add("treme"); $("#aviso").textContent="Complete o nível anterior para abrir este."; },
-  // Sem cadastro, o tablet não sabe quem está jogando: isto recomeça do nível 1 para o próximo aluno.
-  outroAluno(_,b){ if (!b.dataset.certeza) { b.dataset.certeza=1; b.textContent="Recomeçar do nível 1? Toque de novo"; setTimeout(()=>{ if (b.isConnected) { delete b.dataset.certeza; b.textContent="Outro aluno vai jogar"; } },4000); return; } melhores={}; try { localStorage.setItem(CHAVE,"{}"); } catch {} acoes.niveis(); },
-  hub(){ location.href="../jogos.html"; }, jogar(v){ comecar(+v); },
-  niveis(){ clearTimeout(relogio); fase=null; tela.innerHTML=`<div class="pagina inicio"><div><h1>Mestre da Associação</h1><p style="font-size:22px">Ligue cada nome à figura e depois monte o nome, letra por letra. Quanto mais rápido, mais pontos!</p><p id="aviso" role="status"></p></div><div class="grade niveis">${NIVEIS.map((n,i)=>aberto(i)
-    ?`<button class="peca" style="--c:${CORES[i]}" data-a="jogar" data-v="${i}"><span class="num">${i+1}</span><small>${n.nome}</small><span class="estrelas">${"⭐".repeat(melhores[i]?.e||0)}${melhores[i]?.p?` ${melhores[i].p}`:""}</span></button>`
-    :`<button class="peca trancada" data-a="trancado" aria-label="Nível ${i+1}, trancado"><span class="num">🔒</span><small>Nível ${i+1}</small><span class="estrelas"></span></button>`).join("")}</div><div class="fila"><button class="botao" data-a="hub">Outros jogos</button>${melhores[0]?.e?`<button class="botao" data-a="outroAluno">Outro aluno vai jogar</button>`:""}</div></div>`; }
+  trancado(_,b){ nota([220,175],.18); b.classList.remove("treme"); void b.offsetWidth; b.classList.add("treme"); recado(avisoFechado()); },
+  hub(){ location.href="../jogos.html"; }, jogar(v){ comecar(+v); }, inicio(){ acoes.niveis(); }, ranking(){ abrirRanking(); }, aba: mostrarRanking,
+  niveis(){ clearTimeout(relogio); fase=null; tela.innerHTML=`<div class="pagina inicio"><div><h1>Mestre da Associação</h1><p style="font-size:22px">${saudacao()}Ligue cada nome à figura e depois monte o nome, letra por letra. Quanto mais rápido, mais pontos!</p></div><div class="grade niveis">${NIVEIS.map((n,i)=>aberto(i+1)
+    ?`<button class="peca" style="--c:${CORES[i]}" data-a="jogar" data-v="${i}"><span class="num">${i+1}</span><small>${n.nome}</small><span class="estrelas">${niveis[i+1]?.e?"⭐".repeat(niveis[i+1].e):niveis[i+1]?.passou?"✓":""}${niveis[i+1]?.melhor?` ${niveis[i+1].melhor}`:""}</span></button>`
+    :`<button class="peca trancada" data-a="trancado" aria-label="Nível ${i+1}, trancado"><span class="num">🔒</span><small>Nível ${i+1}</small><span class="estrelas"></span></button>`).join("")}</div><div class="fila">${botaoRanking()}<button class="botao" data-a="hub">← Outros jogos</button></div></div>`; }
 };
 tela.addEventListener("click",e=>{
   const b=e.target.closest("[data-a]"); if (b) { tela.scrollTop=0; return acoes[b.dataset.a](b.dataset.v,b); }
   const v=e.target.closest(".vaga:not(.cheia)"), l=$(".escolhida"); if (v&&l&&fase) colocar(l,v);
 });
 acoes.niveis();
+sincronizar().then(()=>{ if (!fase && $(".inicio")) acoes.niveis(); }).catch(()=>{});
