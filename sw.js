@@ -3,7 +3,7 @@
 // Cacheia todos os jogos do Hub para uso offline.
 // ============================================================
 
-const CACHE_NAME = "hub-jogos-v27";
+const CACHE_NAME = "hub-jogos-v28";
 const VOSK_CACHE = "vosk-model-v1";
 const IMAGE_CACHE = "hub-images-v1";
 
@@ -15,7 +15,7 @@ const STATIC_ASSETS = [
     "./professor.html",
     "./conta.js?v=27",
     "./professor.js?v=27",
-    "./hub.css?v=27",
+    "./hub.css?v=28",
     
     // Jogo de Leitura
     "./jogo-leitura/",
@@ -42,6 +42,11 @@ const STATIC_ASSETS = [
     "./jogo-calculo/calculo.css?v=25",
     "./jogo-calculo/contas.js?v=25",
     "./jogo-calculo/jogo.js?v=25",
+    
+    "./jogo-colorir/",
+    "./jogo-colorir/colorir.css?v=28",
+    "./jogo-colorir/desenhos.js?v=28",
+    "./jogo-colorir/jogo.js?v=28",
     
     // Assets Comuns
 ];
@@ -103,6 +108,6 @@ self.addEventListener("fetch", (event) => {
 
     // Estratégia Network-First para o resto
     event.respondWith(
-        fetch(event.request).catch(() => caches.match(event.request))
+        fetch(event.request).catch(() => caches.match(event.request, { ignoreSearch: event.request.mode === "navigate" }))
     );
 });
