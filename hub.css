@@ -38,3 +38,14 @@ footer img{height:84px;width:auto;background:#fffaf0;border-radius:14px;padding:
 .voltar:active{transform:translateY(4px);box-shadow:0 1px 0 #0002}
 .voltar:focus-visible{outline:4px solid #1457a8;outline-offset:3px}
 @media(max-height:640px) and (min-width:700px){#btn-voltar{position:absolute;top:14px;right:24px;margin:0}}
+
+/* lista de jogos: cartões crescem com a tela */
+.lista{max-width:min(1640px,94vw)}
+.lista .jogos{gap:34px clamp(16px,2.2vw,40px)}
+.lista .peca{flex:1 1 0;max-width:520px;min-height:clamp(230px,46vmin,520px);padding:18px clamp(12px,1.6vw,30px) 22px;gap:clamp(4px,1.1vmin,12px)}
+.lista .icone{font-size:clamp(72px,17vmin,180px)}
+.lista .peca h2{font-size:clamp(24px,min(4.6vmin,2.9vw),48px)}
+.lista .peca p{font-size:clamp(17px,min(2.7vmin,2.2vw),28px)}
+.lista .peca small{font-size:clamp(16px,2.3vmin,24px)}
+@media(max-width:699px){.lista .peca{flex:1 1 100%;max-width:none;min-height:0}}
+@media(min-width:700px) and (max-aspect-ratio:1/1){.lista .peca{flex:0 1 calc(50% - 20px);min-width:0}}
