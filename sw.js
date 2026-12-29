@@ -3,7 +3,7 @@
 // Cacheia todos os jogos do Hub para uso offline.
 // ============================================================
 
-const CACHE_NAME = "hub-jogos-v19";
+const CACHE_NAME = "hub-jogos-v20";
 const VOSK_CACHE = "vosk-model-v1";
 const IMAGE_CACHE = "hub-images-v1";
 
@@ -29,7 +29,12 @@ const STATIC_ASSETS = [
     "./jogo-associacao/script.js",
     
     // Outros jogos
+    "./jogo-calculo/",
     "./jogo-calculo/index.html",
+    "./jogo-calculo/base.css?v=20",
+    "./jogo-calculo/calculo.css?v=20",
+    "./jogo-calculo/contas.js?v=20",
+    "./jogo-calculo/jogo.js?v=20",
     "./jogo-quiz/index.html",
     "./jogo-balao/index.html",
     

@@ -1,0 +1,47 @@
+/* Contas Caindo: só o que muda em relação ao visual do jogo de leitura (base.css) */
+.jogo,.jogo *{touch-action:none}
+.solo{display:flex;flex-direction:column;height:100%}
+.solo .lado{flex:1;min-height:0}
+.lado{container-type:size;position:relative;min-width:0;min-height:0;overflow:hidden;--cor:var(--azul);background:linear-gradient(#c9ecf7 0 80%,#a8dcb0 80%)}
+.lado.vermelho{--cor:var(--verm)}
+.dentro{height:100%;display:grid;grid-template:minmax(0,1fr) minmax(0,1.25fr)/minmax(0,1fr)}
+.campo{min-width:0}
+.bloco{font-size:clamp(28px,11cqmin,60px);min-width:0;white-space:nowrap;touch-action:none}
+.painel{background:var(--papel);display:flex;flex-direction:column;gap:8px;padding:8px;min-width:0;min-height:0;border-top:6px solid var(--cor)}
+.info{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:17px;line-height:1.1}.info b{color:var(--cor);font-size:22px}
+.visor{flex:0 0 auto;height:clamp(40px,13cqh,68px);border:3px solid var(--cor);border-radius:12px;background:#fff;display:grid;place-items:center;font:700 clamp(26px,9cqh,44px)/1 Andika,sans-serif;font-variant-numeric:tabular-nums}
+.teclas{flex:1;min-height:0;display:grid;grid-template:repeat(4,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:7px}
+.teclas button{font:800 clamp(24px,8cqmin,42px)/1 "Baloo 2",sans-serif;background:#fff;border-radius:12px;box-shadow:0 4px 0 #0003;padding:0;min-width:0}
+.teclas button.aperta{transform:translateY(3px);box-shadow:0 1px 0 #0003;background:#e6f2ff}
+.teclas .ok{background:var(--verde);color:#fff}.teclas .apaga{background:#e8e2d3}
+.travado .teclas{opacity:.35}.travado .visor{border-color:var(--verm);background:#ffe0d6}
+.certo .visor{background:#a8e6b5}
+.fala{position:absolute;z-index:5;left:50%;top:40%;translate:-50% -50%;background:var(--tinta);color:#fff;border-radius:14px;padding:8px 20px;font-size:clamp(20px,6cqmin,32px);line-height:1.15;text-align:center;width:max-content;max-width:94%;pointer-events:none}
+.fala:empty{display:none}
+@container (min-aspect-ratio:1/1){.dentro{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}.painel{border-top:0;border-left:6px solid var(--cor)}}
+/* metade baixinha (duelo em tablet deitado): teclado em duas fileiras */
+@container (max-height:350px) and (min-width:560px){
+  .dentro{grid-template:minmax(0,1fr)/minmax(0,2fr) minmax(0,3fr)}
+  .teclas{grid-template:repeat(2,minmax(0,1fr))/repeat(6,minmax(0,1fr))}
+  .teclas button{order:2}.teclas button:nth-child(-n+5){order:0}.teclas .apaga{order:1}.teclas .ok{order:3}
+}
+.duelo{height:100%;display:grid;grid-template:minmax(0,1fr) minmax(0,1fr)/76px minmax(0,1fr);gap:4px;background:var(--tinta)}
+.duelo .vermelho{grid-area:1/2}.duelo .azul{grid-area:2/2}.duelo .faixa{grid-area:1/1/3/2}
+.duelo .vermelho{rotate:180deg}
+.faixa{position:relative;background:linear-gradient(#ffd3cd 0 50%,#cfe2fb 50%)}
+.corda{position:absolute;left:50%;top:0;bottom:0;width:14px;margin-left:-7px;background:repeating-linear-gradient(20deg,#b88a4a 0 8px,#8d6430 8px 13px)}
+.marca{position:absolute;left:12px;right:12px;height:5px;margin-top:-2px;top:var(--m);border-radius:3px;background:#17324d55}
+.no{position:absolute;left:50%;top:var(--pos);width:52px;height:52px;translate:-50% -50%;border-radius:12px;background:var(--amarelo);border:4px solid var(--tinta);display:grid;place-items:center;font-size:26px;transition:top .5s cubic-bezier(.3,1.5,.6,1),left .5s cubic-bezier(.3,1.5,.6,1)}
+.duelo .sair{position:absolute;z-index:3;left:4px;right:4px;bottom:4px;min-height:44px;border-radius:10px;background:var(--tinta);color:#fff;font-size:15px;line-height:1.05;padding:4px}
+/* lado a lado: para computador, lousa ou tela grande */
+.duelo.juntos{grid-template:64px minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}
+.juntos .faixa{grid-area:1/1/2/3;background:linear-gradient(90deg,#cfe2fb 0 50%,#ffd3cd 50%)}
+.juntos .azul{grid-area:2/1}.juntos .vermelho{grid-area:2/2;rotate:none}
+.juntos .corda{left:0;right:0;top:50%;bottom:auto;width:auto;height:14px;margin:-7px 0 0;background:repeating-linear-gradient(110deg,#b88a4a 0 8px,#8d6430 8px 13px)}
+.juntos .marca{left:var(--m);right:auto;width:5px;height:auto;top:10px;bottom:10px;margin:0 0 0 -2px}
+.juntos .no{top:50%;left:var(--pos)}
+.duelo.juntos .sair{left:auto;right:6px;bottom:10px;width:84px}
+.solo .placar button{min-height:46px;border-radius:10px;padding:4px 16px;background:#17324d1f}
+.escolha{display:grid;gap:8px;text-align:left}.escolha .abas button{min-height:54px}
+.modo{min-height:clamp(120px,22vmin,170px)}.modo small{font-weight:600}
+@media(prefers-reduced-motion:reduce){.no{transition:none}}
