@@ -1,21 +1,21 @@
 "use strict";
-const DURACAO = 120, CHEFE_EM = 35, CHAVE = "prototipo-blocos-v2";
+const DURACAO = 120, CHEFE_EM = 35, META = 10;
 const tela = document.getElementById("tela"), $ = s => tela.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const sorteio = l => { l=[...l]; for (let i=l.length-1;i>0;i--) { const j=Math.random()*(i+1)|0; [l[i],l[j]]=[l[j],l[i]]; } return l; };
 
-/* ---------- alunos (só neste navegador) ---------- */
-function semanaAtual() { const d=new Date(); d.setDate(d.getDate()-(d.getDay()+6)%7); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
-let banco;
-function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(banco)); } catch {} }
-function restaurar() { banco = { semana: semanaAtual(), alunos: alunosFicticios() }; salvar(); }
-try { banco = JSON.parse(localStorage.getItem(CHAVE)); } catch {}
-if (!banco?.alunos) restaurar();
-function virarSemana() { if (banco.semana === semanaAtual()) return; banco.semana = semanaAtual(); banco.alunos.forEach(a => { a.anterior=a.melhor; a.melhor=0; a.partidas=0; }); salvar(); }
-virarSemana();
-const daTurma = t => banco.alunos.filter(a => a.turma === t);
-const evolucao = a => a.anterior && a.melhor ? Math.round((a.melhor-a.anterior)/Math.max(a.anterior,50)*100) : 0;
-const melhores = t => daTurma(t).filter(a => a.melhor).sort((x,y) => y.melhor-x.melhor);
+/* ---------- quem está jogando ---------- */
+// O aluno é quem entrou no site (conta.js guarda em "quem-v1"); o progresso fica neste aparelho, separado por aluno.
+let quem = null; try { quem = JSON.parse(localStorage.getItem("quem-v1")); } catch {}
+if (!quem) location.replace("../");
+const jogador = { nome:quem?.nome || "", icone:quem?.icone || "", turma:quem?.ano ? `${quem.ano}º ano ${quem.letra}` : "" };
+const CHAVE = "blocos-v1-" + [quem?.tipo, quem?.nome, quem?.ano, quem?.letra, quem?.icone].filter(Boolean).join("-");
+// niveis[n] = { melhor, passou }
+let niveis = {}; try { niveis = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch {}
+function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(niveis)); } catch {} }
+try { localStorage.removeItem("prototipo-blocos-v2"); } catch {}   // apaga os alunos inventados do protótipo
+// Todos começam no nível 1, de qualquer ano. Um nível só abre depois de passar por todos os anteriores.
+const TODOS = Object.keys(NIVEIS).map(Number), aberto = n => TODOS.every(i => i >= n || niveis[i]?.passou);
 
 /* ---------- som e voz ---------- */
 let ctx;
@@ -40,10 +40,10 @@ function semMicrofone(motivo) { if (!partida||partida.acabou) return; partida.pa
 let tRecado; function recado(t) { const r=document.getElementById("recado"); r.textContent=t; r.classList.add("ver"); clearTimeout(tRecado); tRecado=setTimeout(()=>r.classList.remove("ver"),2600); }
 
 /* ---------- partida ---------- */
-let partida=null, aluno=null, turma="1º A", aba="melhores";
+let partida=null, nivel=1;
 class Partida {
-  constructor(aluno) {
-    const ano=TURMAS[aluno.turma]; Object.assign(this,{aluno,ano,n:NIVEIS[ano],tempo:DURACAO,pontos:0,acertos:0,sequencia:0,blocos:[],saiu:0,espera:99,gelo:0,tempos:[],pausa:true,treino:[],erradas:{},fila:[],lido:{},chefe:null,chefeFeito:false,acabou:false});
+  constructor(nivel) {
+    Object.assign(this,{nivel,n:NIVEIS[nivel],tempo:DURACAO,pontos:0,acertos:0,sequencia:0,blocos:[],saiu:0,espera:99,gelo:0,tempos:[],pausa:true,treino:[],erradas:{},fila:[],lido:{},chefe:null,chefeFeito:false,acabou:false});
   }
   novaEscuta() { this.lido={}; if (this.chefe) this.chefe.bases={}; }
   proxima() {
@@ -118,46 +118,32 @@ class Partida {
 function ouvir(i, alts, final) { partida?.ouvir(i, alts, final); }
 let ultimo=0; function quadro(agora) { if(!partida||partida.acabou) return; partida.passo(Math.min(.1,(agora-ultimo)/1000||0)); ultimo=agora; requestAnimationFrame(quadro); }
 function comecar() {
-  partida=new Partida(aluno);
-  tela.innerHTML=`<div class="jogo"><div class="placar"><span class="quem">${aluno.avatar} ${esc(aluno.nome)}</span><span id="seq"></span><span id="relogio">2:00</span><b id="pontos" aria-label="Pontos">0</b></div><div class="tempo"><i></i></div><div class="campo"><div class="muro"></div></div><div class="ouvindo"><span class="luz"></span><span id="ouvi">Preparando o microfone…</span><button data-a="sair">Sair</button></div></div>`;
+  partida=new Partida(nivel);
+  tela.innerHTML=`<div class="jogo"><div class="placar"><span class="quem">${jogador.icone} ${esc(jogador.nome)} · Nível ${nivel}</span><span id="seq"></span><span id="relogio">2:00</span><b id="pontos" aria-label="Pontos">0</b></div><div class="tempo"><i></i></div><div class="campo"><div class="muro"></div></div><div class="ouvindo"><span class="luz"></span><span id="ouvi">Preparando o microfone…</span><button data-a="sair">Sair</button></div></div>`;
   if(SR) mic.ligar(); else semMicrofone("Abra no Chrome ou no Edge."); ultimo=performance.now(); requestAnimationFrame(quadro);
 }
 function parar() { if(partida) partida.acabou=true; mic.desligar(); }
 function terminar() {
-  const p=partida, a=p.aluno, antes=a.melhor; parar(); virarSemana();
-  a.partidas++; const media=p.tempos.length?p.tempos.reduce((s,t)=>s+t,0)/p.tempos.length:0; if(media) a.ritmo=media; a.melhor=Math.max(a.melhor,p.pontos); for(const [k,v] of Object.entries(p.erradas)) a.erros[k]=(a.erros[k]||0)+v; salvar(); nota([523,659,784,1047],.3);
-  const lista=melhores(a.turma), pos=lista.indexOf(a)+1, quinto=lista[4], evo=evolucao(a), dif=Object.keys(p.erradas);
-  const linha = pos&&pos<=5 ? `Você está em ${pos}º lugar na turma!` : quinto ? `Faltam ${quinto.melhor-a.melhor+1} pontos para entrar no top 5.` : "Leia uma palavra para entrar no ranking!";
-  tela.innerHTML=`<div class="pagina centro"><h2>${p.pontos>antes&&p.pontos>0?"Novo recorde da semana!":"Muito bem, "+esc(a.nome)+"!"}</h2><div class="pontao">${p.pontos}</div><p>${p.acertos} ${p.acertos===1?"bloco lido":"blocos lidos"}${media?`, em média ${media.toFixed(1).replace(".",",")} segundos cada`:""}. ${p.pontos>antes?"":`Seu melhor da semana é ${a.melhor}.`}</p><p>${linha}${evo>0&&p.pontos>antes?` Você evoluiu ${evo}% desde a semana passada.`:""}</p>${dif.length?`<div class="cartao"><p>Palavras que caíram. Treine a leitura delas:</p><div class="palavras" style="margin-top:12px">${dif.map(d=>`<span>${esc(d)}</span>`).join("")}</div></div>`:""}<div class="fila"><button class="botao principal" data-a="preparar">Jogar de novo</button><button class="botao" data-a="ranking">Ver ranking</button><button class="botao" data-a="inicio">Trocar aluno</button></div></div>`;
+  const p=partida, n=p.nivel, antes=niveis[n]||{melhor:0,passou:false}, passou=p.acertos>=META; parar();
+  const media=p.tempos.length?p.tempos.reduce((s,t)=>s+t,0)/p.tempos.length:0, recorde=p.pontos>antes.melhor;
+  niveis[n]={melhor:Math.max(antes.melhor,p.pontos),passou:antes.passou||passou}; salvar(); nota([523,659,784,1047],.3);
+  const dif=Object.keys(p.erradas), ultimo=n===TODOS.at(-1), abriu=niveis[n].passou&&!ultimo;
+  const titulo=passou&&!antes.passou?(ultimo?"Você passou por todos os níveis!":`Nível ${n} completo!`):recorde?"Novo recorde!":`Muito bem${jogador.nome?", "+esc(jogador.nome):""}!`;
+  const linha=niveis[n].passou?(recorde?"":`Seu melhor neste nível é ${niveis[n].melhor}.`):`Faltou ler ${META-p.acertos} ${META-p.acertos===1?"bloco":"blocos"} para passar de nível. Tente de novo!`;
+  tela.innerHTML=`<div class="pagina centro"><h2>${titulo}</h2><div class="pontao">${p.pontos}</div><p>${p.acertos} ${p.acertos===1?"bloco lido":"blocos lidos"}${media?`, em média ${media.toFixed(1).replace(".",",")} segundos cada`:""}.</p><p>${linha}</p>${dif.length?`<div class="cartao"><p>Palavras que caíram. Treine a leitura delas:</p><div class="palavras" style="margin-top:12px">${dif.map(d=>`<span>${esc(d)}</span>`).join("")}</div></div>`:""}<div class="fila">${abriu?`<button class="botao principal" data-a="nivel" data-v="${n+1}">Ir para o nível ${n+1}</button>`:""}<button class="botao ${abriu?"":"principal"}" data-a="preparar">Jogar de novo</button><button class="botao" data-a="inicio">Níveis</button></div></div>`;
 }
 
 /* ---------- telas ---------- */
-let senha=[];
 const telas = {
-  inicio() { aluno=null; partida=null; tela.innerHTML=`<div class="pagina inicio"><div><h1>Jogo dos Blocos</h1><p style="font-size:22px">Leia em voz alta antes que o bloco caia. Qual é a sua turma?</p></div><div class="grade">${Object.keys(TURMAS).map((t,i)=>`<button class="peca" style="--c:${CORES[i]}" data-a="turma" data-v="${t}"><span class="num">${t.split(" ")[0]}</span>${t.split(" ")[1]}</button>`).join("")}</div><div class="fila"><button class="botao" data-a="ranking">🏆 Ranking</button><button class="botao" data-a="professor">Área do professor</button><button class="botao" data-a="hub">Outros jogos</button></div></div>`; },
-  alunos() { tela.innerHTML=`<div class="pagina"><div class="topo"><button class="botao" data-a="inicio">Voltar</button><h2>Quem é você? (${esc(turma)})</h2></div><div class="grade">${daTurma(turma).map(a=>`<button class="peca" style="--c:${a.cor}" data-a="aluno" data-v="${a.id}"><span class="bicho">${a.avatar}</span>${esc(a.nome)}</button>`).join("")}</div></div>`; },
-  senha() { tela.innerHTML=`<div class="pagina"><div class="topo"><button class="botao" data-a="alunos">Voltar</button><h2>${aluno.avatar} Oi, ${esc(aluno.nome)}! Toque na sua senha</h2></div><div class="senha">${[0,1,2].map(i=>`<span>${senha[i]==null?"":FIGURAS[senha[i]]}</span>`).join("")}</div><div class="teclado">${FIGURAS.map((f,i)=>`<button data-a="figura" data-v="${i}">${f}</button>`).join("")}</div><p class="nota">Só no protótipo, a senha é: ${aluno.senha.map(i=>FIGURAS[i]).join(" ")}</p></div>`; },
-  preparar() { const n=NIVEIS[TURMAS[aluno.turma]]; tela.innerHTML=`<div class="pagina centro"><div class="topo" style="align-self:flex-start"><button class="botao" data-a="alunos">Voltar</button></div><h2>Pronto, ${esc(aluno.nome)}? São 2 minutos!</h2><div class="cartao" style="max-width:680px;text-align:left"><p>Leia em voz alta antes que o bloco chegue ao chão.</p><p>⚡ Quanto mais rápido você ler, mais pontos ganha!</p>${n.especiais?"<p>⭐ vale o triplo, ❄️ congela tudo e 💥 limpa a tela. No final vem o bloco gigante, com um texto.</p>":""}<p>Se o bloco cair, a palavra volta para você treinar.</p></div><div class="fila"><button class="botao principal" data-a="jogar">🎤 Começar a ler</button></div></div>`; },
-  ranking() {
-    if(aluno) turma=aluno.turma; let itens, explica;
-    const li=(a,pos,valor)=>`<li class="${a===aluno?"eu":""}"><span class="pos">${pos}</span><span class="bicho" style="background:${a.cor}">${a.avatar}</span><span>${esc(a.nome)}</span><b>${valor}</b></li>`;
-    if(aba==="melhores") { explica="A melhor partida de cada aluno nesta semana."; itens=melhores(turma).slice(0,5).map((a,i)=>li(a,i+1,a.melhor)); }
-    else if(aba==="evolucao") { explica="Quem mais melhorou em relação à semana passada."; itens=daTurma(turma).filter(a=>evolucao(a)>0).sort((a,b)=>evolucao(b)-evolucao(a)).slice(0,5).map((a,i)=>li(a,i+1,`+${evolucao(a)}%`)); }
-    else { explica="Média da turma inteira. Quem ainda não jogou conta zero, então chame os colegas!"; itens=Object.keys(TURMAS).map(t=>{ const l=daTurma(t); return {t,m:Math.round(l.reduce((s,a)=>s+a.melhor,0)/l.length),j:l.filter(a=>a.partidas).length,n:l.length}; }).sort((a,b)=>b.m-a.m).map((x,i)=>`<li class="${x.t===turma&&aluno?"eu":""}"><span class="pos">${i+1}</span><span class="bicho">🏫</span><span>${x.t}<small>${x.j} de ${x.n} já jogaram</small></span><b>${x.m}</b></li>`); }
-    tela.innerHTML=`<div class="pagina"><div class="topo"><button class="botao" data-a="${aluno?"preparar":"inicio"}">${aluno?"Jogar":"Voltar"}</button><h2>Ranking da semana</h2></div><div class="abas">${[["melhores","Melhores da turma"],["evolucao","Quem mais evoluiu"],["turmas","Turma contra turma"]].map(([v,t])=>`<button data-a="aba" data-v="${v}" aria-pressed="${aba===v}">${t}</button>`).join("")}</div>${aba!=="turmas"&&!aluno?`<div class="abas">${Object.keys(TURMAS).map(t=>`<button data-a="turmaRanking" data-v="${t}" aria-pressed="${turma===t}">${t}</button>`).join("")}</div>`:""}<p>${explica}</p><ol class="lista">${itens.join("")||`<li style="display:block">Ninguém por aqui ainda. Que tal ser o primeiro?</li>`}</ol></div>`;
-  },
-  professor() { tela.innerHTML=`<div class="pagina"><div class="topo"><button class="botao" data-a="inicio">Voltar</button><h2>Área do professor</h2></div><div class="abas">${Object.keys(TURMAS).map(t=>`<button data-a="turmaProf" data-v="${t}" aria-pressed="${turma===t}">${t}</button>`).join("")}</div><form class="fila"><input name="nome" maxlength="14" required placeholder="Primeiro nome ou apelido" aria-label="Primeiro nome ou apelido"><button class="botao">Adicionar aluno</button></form><div class="cartao tabela"><table><thead><tr><th>Aluno</th><th>Senha</th><th>Partidas</th><th>Melhor</th><th>Tempo por bloco</th><th>Palavras para treinar</th></tr></thead><tbody>${daTurma(turma).map(a=>`<tr><td>${a.avatar} ${esc(a.nome)}</td><td>${a.senha.map(i=>FIGURAS[i]).join("")}</td><td>${a.partidas}</td><td>${a.melhor}</td><td>${a.ritmo?a.ritmo.toFixed(1).replace(".",",")+" s":"–"}</td><td>${Object.entries(a.erros).sort((x,y)=>y[1]-x[1]).slice(0,4).map(([p,n])=>`${esc(p)} (${n})`).join(", ")||"Ainda sem registro"}</td></tr>`).join("")}</tbody></table></div><div class="fila"><button class="botao" data-a="restaurar">Voltar aos alunos fictícios iniciais</button></div></div>`; }
+  inicio() { partida=null; const nome=[jogador.nome,jogador.turma].filter(Boolean).join(", "); tela.innerHTML=`<div class="pagina inicio"><div><h1>Jogo dos Blocos</h1><p style="font-size:22px">${nome?`${jogador.icone} ${esc(nome)}. `:""}Leia em voz alta antes que o bloco caia.</p></div><div class="grade">${TODOS.map((n,i)=>{ const ok=aberto(n), m=niveis[n]; return `<button class="peca ${ok?"":"fechado"}" style="--c:${CORES[i]}" data-a="nivel" data-v="${n}"><span class="num">${ok?n:"🔒"}</span>Nível ${n}<small>${m?.passou?"✓ ":""}${m?.melhor?m.melhor+" pontos":"&nbsp;"}</small></button>`; }).join("")}</div><div class="fila"><button class="botao" data-a="hub">← Outros jogos</button></div></div>`; },
+  preparar() { const n=NIVEIS[nivel]; tela.innerHTML=`<div class="pagina centro"><div class="topo" style="align-self:flex-start"><button class="botao" data-a="inicio">← Voltar</button></div><h2>Nível ${nivel}: são 2 minutos!</h2><div class="cartao" style="max-width:680px;text-align:left"><p>Leia em voz alta antes que o bloco chegue ao chão.</p><p>⚡ Quanto mais rápido você ler, mais pontos ganha!</p>${n.especiais?"<p>⭐ vale o triplo, ❄️ congela tudo e 💥 limpa a tela. No final vem o bloco gigante, com um texto.</p>":""}<p>Se o bloco cair, a palavra volta para você treinar.</p>${niveis[nivel]?.passou?"":`<p>Leia ${META} blocos para passar de nível.</p>`}</div><div class="fila"><button class="botao principal" data-a="jogar">🎤 Começar a ler</button></div></div>`; }
 };
 const abrir = nome => { tela.scrollTop=0; telas[nome](); };
 const acoes = {
   hub(){ location.href="../jogos.html"; },
-  turma(v){ turma=v; abrir("alunos"); }, aluno(v){ aluno=banco.alunos.find(a=>a.id===v); senha=[]; abrir("senha"); },
-  figura(v){ if(senha.length>2) return; senha.push(+v); telas.senha(); if(senha.length<3) return; if(senha.every((s,i)=>s===aluno.senha[i])) return setTimeout(()=>abrir("preparar"),300); $(".senha").classList.add("treme"); recado("Essa não é a senha. Tente de novo!"); setTimeout(()=>{ if($(".senha")) { senha=[]; telas.senha(); } },600); },
+  nivel(v){ if(!aberto(+v)) return recado(`Passe primeiro pelo nível ${TODOS.find(n=>!niveis[n]?.passou)}.`); nivel=+v; abrir("preparar"); },
   jogar(){ comecar(); }, ligarMic(){ mic.falhas=0; mic.ligar(); },
-  sair(_,b){ if(b.dataset.certeza) { parar(); abrir("preparar"); } else { b.dataset.certeza=1; b.textContent="Sair mesmo?"; setTimeout(()=>{ delete b.dataset.certeza; b.textContent="Sair"; },2500); } },
-  aba(v){ aba=v; telas.ranking(); }, turmaRanking(v){ turma=v; telas.ranking(); }, turmaProf(v){ turma=v; telas.professor(); },
-  restaurar(_,b){ if(!b.dataset.certeza) { b.dataset.certeza=1; b.textContent="Apagar o que foi jogado? Toque de novo"; return; } restaurar(); telas.professor(); recado("Pronto, alunos iniciais de volta."); }
+  sair(_,b){ if(b.dataset.certeza) { parar(); abrir("preparar"); } else { b.dataset.certeza=1; b.textContent="Sair mesmo?"; setTimeout(()=>{ delete b.dataset.certeza; b.textContent="Sair"; },2500); } }
 };
 tela.addEventListener("click",e=>{ const b=e.target.closest("[data-a]"); if(!b) return; const a=b.dataset.a; acoes[a] ? acoes[a](b.dataset.v,b) : abrir(a); });
-tela.addEventListener("submit",e=>{ e.preventDefault(); const nome=e.target.nome.value.trim(); if(!nome) return; const n=Date.now(); banco.alunos.push({id:"n"+n,turma,nome,avatar:["🐙","🦄","🐝","🦋","🐬","🦖"][n%6],cor:CORES[n%5],senha:[0,0,0].map(()=>Math.random()*9|0),melhor:0,anterior:0,partidas:0,erros:{}}); salvar(); telas.professor(); recado(`${nome} entrou na turma ${turma}.`); });
 abrir("inicio");

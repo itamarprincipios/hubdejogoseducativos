@@ -52,11 +52,11 @@ mic.ligar = async function() {
     aviso("Preparando o microfone…"); const a=await ouvidoVosk.abrirMicrofone();
     if (cancelado()) return ouvidoVosk.fecharMicrofone(a);
     ouvidoVosk.aberto=a;
-    let i=0; const r=escutaAtual=ouvidoVosk.escutar(p.ano,(texto,final)=>{ if(r===escutaAtual) ouvir(i,[texto],final); if(final) i++; });
+    let i=0; const r=escutaAtual=ouvidoVosk.escutar(p.nivel,(texto,final)=>{ if(r===escutaAtual) ouvir(i,[texto],final); if(final) i++; });
     a.no.onaudioprocess=e=>{ if(r===escutaAtual) r.acceptWaveformFloat(new Float32Array(e.inputBuffer.getChannelData(0)), a.ctx.sampleRate); };
     p.novaEscuta(); luz(true);
   } catch (e) { console.error(e); if(!cancelado()) { this.desligar(); semMicrofone("O microfone não foi liberado."); } }
 };
 mic.desligar = function() { tentativa++; this.querLigado=false; const r=escutaAtual; escutaAtual=null; ouvidoVosk.fecharMicrofone(ouvidoVosk.aberto); ouvidoVosk.aberto=null; try { r?.remove(); } catch {} luz(false); };
-// Já começa a carregar enquanto o aluno escolhe a turma.
+// Já começa a carregar enquanto o aluno escolhe o nível.
 ouvidoVosk.carregar().catch(()=>{});

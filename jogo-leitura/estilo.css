@@ -57,3 +57,4 @@ input{min-height:56px;border:3px solid var(--tinta);border-radius:12px;padding:4
 @media(prefers-reduced-motion:reduce){.treme,.luz.on{animation:none}}
 .inicio{justify-content:center;gap:clamp(20px,5vmin,44px)}.inicio .peca{min-height:clamp(130px,26vmin,220px)}.inicio .num{font-size:clamp(52px,11vmin,84px)}
 .espera{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:#c9ecf7cc;text-align:center}.espera .cartao{max-width:560px;display:grid;gap:12px;justify-items:center}
+.peca.fechado{filter:saturate(.35);opacity:.7}
