@@ -9,7 +9,7 @@
   <title>Escolha o jogo | Jogos Educativos SEMED Rorainópolis</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="hub.css?v=29">
+  <link rel="stylesheet" href="hub.css?v=38">
 </head>
 <body>
   <main class="pagina lista">
@@ -19,56 +19,57 @@
       <p id="quem">&nbsp;</p>
     </header>
 
+    <div class="abas" role="group" aria-label="Matérias"></div>
     <nav class="jogos" aria-label="Lista de jogos">
-      <a id="card-jogo-leitura" class="peca" style="--c:#ffd23f" href="./jogo-leitura/">
+      <a id="card-jogo-leitura" data-materia="Português" class="peca" style="--c:#ffd23f" href="./jogo-leitura/">
         <span class="icone" aria-hidden="true">📖</span>
         <h2>Leitura com Blocos</h2>
         <p>Leia antes que o bloco caia.</p>
         <small>5 níveis</small>
       </a>
-      <a id="card-jogo-calculo" class="peca" style="--c:#ff9f8a" href="./jogo-calculo/">
+      <a id="card-jogo-calculo" data-materia="Matemática" class="peca" style="--c:#ff9f8a" href="./jogo-calculo/">
         <span class="icone" aria-hidden="true">🧮</span>
         <h2>Cálculo Mental</h2>
         <p>Resolva antes que a conta caia.</p>
         <small>5 níveis</small>
       </a>
-      <a id="card-associacao" data-anos="123" class="peca" style="--c:#8fd3f4" href="./jogo-associacao/">
+      <a id="card-associacao" data-materia="Português" data-anos="123" class="peca" style="--c:#8fd3f4" href="./jogo-associacao/">
         <span class="icone" aria-hidden="true">🧩</span>
         <h2>Mestre da Associação</h2>
         <p>Ligue o nome à figura.</p>
         <small>1º ao 3º ano</small>
       </a>
-      <a id="card-forca" class="peca" style="--c:#ffc078" href="./jogo-forca/">
+      <a id="card-forca" data-materia="Português" class="peca" style="--c:#ffc078" href="./jogo-forca/">
         <span class="icone" aria-hidden="true">🔤</span>
         <h2>Jogo da Forca</h2>
         <p>Descubra a palavra escondida.</p>
         <small>5 níveis</small>
       </a>
-      <a id="card-colorir-dinos" class="peca" style="--c:#9be3a8" href="./jogo-colorir/?tema=dinos">
+      <a id="card-colorir-dinos" data-materia="Artes" class="peca" style="--c:#9be3a8" href="./jogo-colorir/?tema=dinos">
         <span class="icone" aria-hidden="true">🦕</span>
         <h2>Colorir Dinossauros</h2>
         <p>Escolha a cor e pinte.</p>
         <small>1º ao 5º ano</small>
       </a>
-      <a id="card-colorir-jardim" class="peca" style="--c:#f7b2d9" href="./jogo-colorir/?tema=jardim">
+      <a id="card-colorir-jardim" data-materia="Artes" class="peca" style="--c:#f7b2d9" href="./jogo-colorir/?tema=jardim">
         <span class="icone" aria-hidden="true">🌸</span>
         <h2>Colorir Flores e Verão</h2>
         <p>Escolha a cor e pinte.</p>
         <small>1º ao 5º ano</small>
       </a>
-      <a id="card-quebra-cabeca" class="peca" style="--c:#ffc078" href="./jogo-encaixe/?jogo=desenhos">
+      <a id="card-quebra-cabeca" data-materia="Artes" class="peca" style="--c:#ffc078" href="./jogo-encaixe/?jogo=desenhos">
         <span class="icone" aria-hidden="true">🖼️</span>
         <h2>Quebra-cabeça</h2>
         <p>Arraste e monte o desenho.</p>
         <small>1º ao 5º ano</small>
       </a>
-      <a id="card-mapa" class="peca" style="--c:#fff0a8" href="./jogo-encaixe/?jogo=mapa">
+      <a id="card-mapa" data-materia="Geografia" class="peca" style="--c:#fff0a8" href="./jogo-encaixe/?jogo=mapa">
         <span class="icone" aria-hidden="true">🗺️</span>
         <h2>Mapa do Brasil</h2>
         <p>Encaixe os estados e faça o quiz.</p>
         <small>1º ao 5º ano</small>
       </a>
-      <a id="card-geografia" data-anos="345" class="peca" style="--c:#8fd3f4" href="./jogo-geografia/">
+      <a id="card-geografia" data-materia="Geografia" data-anos="345" class="peca" style="--c:#8fd3f4" href="./jogo-geografia/">
         <span class="icone" aria-hidden="true">✈️</span>
         <h2>Viagem pelo Mapa</h2>
         <p>Quiz de estados, países e capitais.</p>
@@ -84,6 +85,18 @@
 
   <script src="conta.js?v=27"></script>
   <script>
+    // Abas por matéria: vêm do data-materia de cada cartão. Jogo novo com matéria nova cria a aba sozinho.
+    const cartoes = [...document.querySelectorAll(".jogos .peca")], abas = document.querySelector(".abas"), FIGURAS = { Todos:"🎮", "Português":"📖", "Matemática":"🧮", Geografia:"🌎", Artes:"🎨", "História":"🏛️", "Ciências":"🔬" };
+    let materia = "Todos", fora = () => false; try { materia = sessionStorage.getItem("materia") || materia; } catch {}
+    function arrumar() {
+      const pode = cartoes.filter(c => !fora(c)), tem = new Set(pode.map(c => c.dataset.materia)), materias = [...new Set([...Object.keys(FIGURAS), ...tem])].filter(m => m === "Todos" || tem.has(m)); if (!materias.includes(materia)) materia = "Todos";
+      abas.innerHTML = materias.map(m => `<button data-m="${m}" aria-pressed="${m===materia}"><span aria-hidden="true">${FIGURAS[m]||"⭐"}</span> ${m}</button>`).join("");
+      const vistos = pode.filter(c => materia === "Todos" || c.dataset.materia === materia); cartoes.forEach(c => c.hidden = !vistos.includes(c));
+      // Até quatro cabem numa linha; mais do que isso, divide em duas.
+      const lista = document.querySelector(".jogos"); lista.style.setProperty("--n", vistos.length > 4 ? Math.ceil(vistos.length/2) : vistos.length); lista.classList.toggle("poucos", vistos.length < 5);
+    }
+    abas.addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; materia = b.dataset.m; try { sessionStorage.setItem("materia", materia); } catch {} arrumar(); abas.querySelector("[aria-pressed=true]").focus({ preventScroll:true }); });
+    arrumar();
     const mostrar = q => {
       if (!q) return location.replace("./");
       if (q.tipo === "livre") { document.getElementById("quem").textContent = "Aprender brincando, do 1º ao 5º ano."; return; }
@@ -91,7 +104,7 @@
       // O aluno vê só os jogos do ano dele. O professor vê todos, para demonstrar em aula o que quiser.
       const prof = q.tipo === "professor";
       if (prof) document.getElementById("quem").textContent += `. Você vê todos os jogos; seus alunos veem os do ${q.ano}º ano.`;
-      document.querySelectorAll("[data-anos]").forEach(c => c.hidden = !prof && !c.dataset.anos.includes(q.ano));
+      fora = c => !prof && !!c.dataset.anos && !c.dataset.anos.includes(q.ano); arrumar();
     };
     if (conta.lembrado()) mostrar(conta.lembrado());
     conta.quem().then(mostrar);
