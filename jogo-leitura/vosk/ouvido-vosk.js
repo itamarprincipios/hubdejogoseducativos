@@ -18,7 +18,7 @@ const ouvidoVosk = {
   // O Vosk só pode responder com o que está nesta lista: palavras do ano, rivais parecidas ou "[unk]" (nenhuma delas).
   lista(ano) {
     const n=NIVEIS[ano], limpa=t=>t.toLowerCase().replace(/-/g," ").replace(/[^\p{L} ]/gu,"").trim(), s=new Set();
-    for (const i of n.itens) { const t=limpa((Array.isArray(i)?i[0]:i).replaceAll(".","")); s.add(t); t.split(" ").forEach(p=>s.add(p)); (RIVAIS[t]||"").split(" ").filter(Boolean).forEach(r=>s.add(r)); }
+    for (const i of n.itens) { const t=limpa(i.texto); s.add(t); t.split(" ").forEach(p=>s.add(p)); (RIVAIS[t]||"").split(" ").filter(Boolean).forEach(r=>s.add(r)); }
     for (const t of n.textos||[]) limpa(t).split(/ +/).forEach(p=>s.add(p));
     return [...s, "[unk]"];
   },

@@ -1,5 +1,7 @@
 "use strict";
 const DURACAO = 120, CHEFE_EM = 35, META = 10;
+// Pares e frases demoram mais para ler: caem mais devagar e valem mais.
+const PESO = { palavras:1, pares:1.2, frases:1.4 }, VALE = { palavras:10, pares:15, frases:25 };
 const tela = document.getElementById("tela"), $ = s => tela.querySelector(s);
 const sorteio = l => { l=[...l]; for (let i=l.length-1;i>0;i--) { const j=Math.random()*(i+1)|0; [l[i],l[j]]=[l[j],l[i]]; } return l; };
 
@@ -31,41 +33,54 @@ let tRecado; function recado(t) { const r=document.getElementById("recado"); r.t
 let partida=null, nivel=1;
 class Partida {
   constructor(nivel) {
-    Object.assign(this,{nivel,n:NIVEIS[nivel],tempo:DURACAO,pontos:0,acertos:0,sequencia:0,blocos:[],saiu:0,espera:99,gelo:0,tempos:[],pausa:true,treino:[],erradas:{},fila:[],lido:{},chefe:null,chefeFeito:false,acabou:false});
+    Object.assign(this,{nivel,n:NIVEIS[nivel],tempo:DURACAO,pontos:0,acertos:0,sequencia:0,blocos:[],saiu:0,espera:99,gelo:0,tempos:[],pausa:true,treino:[],erradas:{},filas:Object.fromEntries(FASES.map(f=>[f,sorteio(NIVEIS[nivel][f])])),lidas:new Set(),vistas:new Set(),dourada:false,lido:{},chefe:null,chefeFeito:false,acabou:false});
   }
   novaEscuta() { this.lido={}; if (this.chefe) this.chefe.bases={}; }
+  // A partida cresce: palavras, depois pares, depois frases. A última é a frase dourada, antes do bloco gigante (ou do fim).
+  get resta() { return this.tempo-(this.n.textos?CHEFE_EM:0); }
+  get horaDourada() { return this.resta<=this.n.queda*PESO.frases+1; }
+  get fase() { const total=DURACAO-(this.n.textos?CHEFE_EM:0), f=1-this.resta/total; return f<.38?"palavras":f<.6?"pares":"frases"; }
+  // Dois blocos com a mesma palavra confundiriam: ao ler a frase, o jogo daria a palavra solta como lida.
+  livre(item) { const na=new Set(this.blocos.flatMap(b=>partes(b.texto))); return !partes(item.texto).some(p=>p.length>2&&na.has(p)); }
   proxima() {
-    const i=this.treino.findIndex(t=>t.em<=this.saiu); if (i>=0) return {...this.treino.splice(i,1)[0], volta:true};
-    if (!this.fila.length) this.fila=sorteio(this.n.itens);
-    const x=this.fila.pop(); return Array.isArray(x) ? {silabas:x[0].split("."),texto:x[0].replaceAll(".",""),fig:x[1]} : {texto:x};
+    if (this.horaDourada && !this.dourada) {
+      // De preferência, uma frase com palavras que o aluno acabou de ler, e que ainda não caiu nesta partida.
+      const novas=sorteio(this.n.frases.filter(x=>!this.vistas.has(x.texto)&&this.livre(x))), quantas=x=>partes(x.texto).filter(p=>p.length>2&&this.lidas.has(p)).length;
+      if (!novas.length) return null;
+      this.dourada=true; return {...novas.reduce((m,x)=>quantas(x)>quantas(m)?x:m), tipo:"ouro"};
+    }
+    const i=this.treino.findIndex(t=>t.em<=this.saiu&&this.livre(t)); if (i>=0) return {...this.treino.splice(i,1)[0], volta:true};
+    const fila=this.filas[this.fase], k=fila.findIndex(x=>this.livre(x)); return k<0 ? null : fila.splice(k,1)[0];
   }
   soltar() {
-    let item=this.proxima(); if (this.blocos.some(b=>b.texto===item.texto)) return;
+    const item=this.proxima(); if (!item) return;
+    this.vistas.add(item.texto);
     this.saiu++; this.espera=0;
     // Especiais em ordem fixa, para sorte não decidir o ranking.
-    const tipo = this.n.especiais && this.saiu%5===0 ? ["ouro","gelo","bomba"][(this.saiu/5-1)%3] : "";
+    const tipo = item.tipo || (this.n.especiais && this.saiu%5===0 ? ["gelo","bomba"][(this.saiu/5-1)%2] : "");
     const b={...item,tipo,p:0,idade:0,el:document.createElement("div")}, frase=item.texto.includes(" ");
-    b.el.className=`bloco ${frase?"frase":""} ${tipo}`; b.el.style.setProperty("--c", CORES[this.saiu%6]);
+    b.el.className=`bloco ${frase?"frase":""} ${tipo}`; b.el.style.setProperty("--c", tipo==="ouro" ? "#ffd23f" : CORES[this.saiu%6]);
     const caixa=t=>esc(this.n.maiusculas?t.toLocaleUpperCase("pt-BR"):t);
-    const selo={ouro:"⭐ Vale o triplo",gelo:"❄️ Congela tudo",bomba:"💥 Limpa a tela"}[tipo] || (item.volta?"De novo, você consegue!":"");
+    const selo={ouro:"⭐ Frase dourada: vale o triplo!",gelo:"❄️ Congela tudo",bomba:"💥 Limpa a tela"}[tipo] || (item.volta?"De novo, você consegue!":"");
     b.el.innerHTML=(selo?`<span class="selo">${selo}</span>`:"")+`<span>${item.silabas?item.silabas.map((s,i)=>`<span class="s${i%2}">${caixa(s)}</span>`).join(""):caixa(item.texto)}</span>`;
+    if(tipo==="ouro") nota([523,659,784,1047],.2);
     $(".campo").append(b.el); const livre=$(".campo").clientWidth-b.el.offsetWidth; b.fx=livre>0?Math.random():0; this.blocos.push(b); this.posicionar(b);
   }
   posicionar(b) { const c=$(".campo"); if(!c) return; const h=b.el.offsetHeight; b.el.style.transform=`translate(${Math.max(0,c.clientWidth-b.el.offsetWidth)*b.fx}px,${-h+c.clientHeight*b.p}px)`; }
   somar(v, el, extra="") { this.pontos+=v; $("#pontos").textContent=this.pontos; const c=$(".campo").getBoundingClientRect(), r=el.getBoundingClientRect(), s=document.createElement("div"); s.className="sobe"; s.textContent=`${extra}+${v}`; s.style.left=`${Math.min(r.left-c.left+r.width/3,c.width-150)}px`; s.style.top=`${Math.max(4,r.top-c.top)}px`; $(".campo").append(s); s.animate([{opacity:1},{opacity:1,offset:.6},{translate:"0 -60px",opacity:0}],1000).onfinish=()=>s.remove(); setTimeout(()=>s.remove(),1200); }
   tirar(b) { b.fora=true; b.el.remove(); this.blocos=this.blocos.filter(x=>x!==b); }
   acertar(b) {
-    if (b.fora || this.acabou) return; this.acertos++; this.sequencia++; this.tempos.push(b.idade);
-    const q=partes(b.texto).length, base=q===1?10:q===2?15:20;
+    if (b.fora || this.acabou) return; this.acertos++; this.sequencia++; this.tempos.push(b.idade); for(const p of partes(b.texto)) this.lidas.add(p);
+    const base=VALE[b.fase];
     // Quanto mais alto o bloco ainda está, mais vale: a leitura rápida pode dobrar os pontos.
     let v=base+Math.round(base*(1-b.p))+Math.min(this.sequencia-1,5)*2; if(b.tipo==="ouro") v*=3;
     this.somar(v,b.el,(b.fig?b.fig+" ":"")+(b.p<.3?"⚡ ":"")); this.cacos(b.el); this.tirar(b); this.tijolo();
     if(b.tipo==="gelo") { this.gelo=5; $(".campo").classList.add("congelado"); }
-    if(b.tipo==="bomba") for(const o of [...this.blocos]) { this.somar(5,o.el); this.cacos(o.el); this.tirar(o); }
+    if(b.tipo==="bomba") for(const o of this.blocos.filter(o=>o.tipo!=="ouro")) { this.somar(5,o.el); this.cacos(o.el); this.tirar(o); }
     nota([523,659,784].map(f=>f*(1+Math.min(this.sequencia,8)*.04))); this.mostrarSequencia();
   }
   mostrarSequencia() { $("#seq").textContent=this.sequencia>1?`🔥 ${this.sequencia} seguidas`:""; }
-  cair(b) { this.sequencia=0; this.mostrarSequencia(); this.erradas[b.texto]=(this.erradas[b.texto]||0)+1; const {silabas,texto,fig}=b; this.treino.push({silabas,texto,fig,em:this.saiu+3}); this.tirar(b); nota([220,165],.2); $("#ouvi").textContent=`Caiu: ${b.texto}. Ela vai voltar!`; }
+  cair(b) { this.sequencia=0; this.mostrarSequencia(); this.erradas[b.texto]=(this.erradas[b.texto]||0)+1; if(b.tipo!=="ouro") { const {silabas,texto,fig,fase}=b; this.treino.push({silabas,texto,fig,fase,em:this.saiu+3}); } this.tirar(b); nota([220,165],.2); $("#ouvi").textContent=`Caiu: ${b.texto}.${b.tipo==="ouro"?"":" Ela vai voltar!"}`; }
   tijolo() { const i=document.createElement("i"); i.style.background=CORES[this.acertos%6]; $(".muro").append(i); }
   cacos(el) { if(matchMedia("(prefers-reduced-motion:reduce)").matches) return; const c=$(".campo").getBoundingClientRect(), r=el.getBoundingClientRect(); for(let i=0;i<10;i++){ const d=document.createElement("i"); d.className="caco"; d.style.cssText=`left:${r.left-c.left+Math.random()*r.width}px;top:${r.top-c.top+r.height/2}px;background:${CORES[i%6]}`; $(".campo").append(d); d.animate([{},{translate:`${(Math.random()-.5)*220}px ${80+Math.random()*140}px`,rotate:"300deg",opacity:0}],{duration:700,easing:"cubic-bezier(.2,.6,.6,1)"}); setTimeout(()=>d.remove(),700); } }
   chamarChefe() {
@@ -95,12 +110,13 @@ class Partida {
     this.tempo-=dt; const t=Math.max(0,this.tempo); $(".tempo i").style.transform=`scaleX(${t/DURACAO})`; $(".tempo").classList.toggle("fim",t<15); $("#relogio").textContent=`${Math.ceil(t)/60|0}:${String(Math.ceil(t)%60).padStart(2,"0")}`;
     if (t<=0) return terminar();
     if (this.gelo>0) { this.gelo-=dt; if(this.gelo<=0) $(".campo").classList.remove("congelado"); return; }
-    if (this.n.textos && !this.chefeFeito && t<=CHEFE_EM) this.chamarChefe();
+    if (this.n.textos && !this.chefeFeito && t<=CHEFE_EM && !this.blocos.some(b=>b.tipo==="ouro")) this.chamarChefe();
     if (this.chefe) { const c=this.chefe, campo=$(".campo"); c.p=Math.min(1,c.p+dt/CHEFE_EM); c.el.style.transform=`translate(${(campo.clientWidth-c.el.offsetWidth)/2}px,${34+Math.max(0,campo.clientHeight-c.el.offsetHeight-34)*c.p}px)`; return; }
     this.espera+=dt; const ritmo=Math.min(1.5,1+Math.floor(this.acertos/6)*.07);
-    for(const b of [...this.blocos]) { b.idade+=dt; b.p+=dt*ritmo/this.n.queda; this.posicionar(b); if(b.p>=1) this.cair(b); }
+    for(const b of [...this.blocos]) { b.idade+=dt; b.p+=dt*ritmo/(this.n.queda*PESO[b.fase]); this.posicionar(b); if(b.p>=1) this.cair(b); }
     const h=$(".campo").clientHeight, livre=this.blocos.every(b=>h*b.p>b.el.offsetHeight+34);
-    if(livre && this.blocos.length<this.n.max && (this.espera>=this.n.intervalo/ritmo || !this.blocos.length&&this.espera>.5)) this.soltar();
+    const dourada=this.horaDourada&&!this.dourada, peso=PESO[this.fase], max=this.fase==="palavras"?this.n.max:Math.min(2,this.n.max);
+    if(livre && (dourada || this.blocos.length<max && (this.espera>=this.n.intervalo*peso/ritmo || !this.blocos.length&&this.espera>.5))) this.soltar();
   }
 }
 function ouvir(i, alts, final) { partida?.ouvir(i, alts, final); }
@@ -124,7 +140,7 @@ function terminar() {
 /* ---------- telas ---------- */
 const telas = {
   inicio() { partida=null; tela.innerHTML=`<div class="pagina inicio"><div><h1>Jogo dos Blocos</h1><p style="font-size:22px">${saudacao()}Leia em voz alta antes que o bloco caia.</p></div><div class="grade">${pecasDosNiveis(CORES)}</div><div class="fila">${botaoRanking()}<button class="botao" data-a="hub">← Outros jogos</button></div></div>`; },
-  preparar() { const n=NIVEIS[nivel]; tela.innerHTML=`<div class="pagina centro"><div class="topo" style="align-self:flex-start"><button class="botao" data-a="inicio">← Voltar</button></div><h2>Nível ${nivel}: são 2 minutos!</h2><div class="cartao" style="max-width:680px;text-align:left"><p>Leia em voz alta antes que o bloco chegue ao chão.</p><p>⚡ Quanto mais rápido você ler, mais pontos ganha!</p>${n.especiais?"<p>⭐ vale o triplo, ❄️ congela tudo e 💥 limpa a tela. No final vem o bloco gigante, com um texto.</p>":""}<p>Se o bloco cair, a palavra volta para você treinar.</p>${niveis[nivel]?.passou?"":`<p>Leia ${META} blocos para passar de nível.</p>`}</div><div class="fila"><button class="botao principal" data-a="jogar">🎤 Começar a ler</button></div></div>`; },
+  preparar() { const n=NIVEIS[nivel]; tela.innerHTML=`<div class="pagina centro"><div class="topo" style="align-self:flex-start"><button class="botao" data-a="inicio">← Voltar</button></div><h2>Nível ${nivel}: são 2 minutos!</h2><div class="cartao" style="max-width:680px;text-align:left"><p>Leia em voz alta antes que o bloco chegue ao chão.</p><p>⚡ Quanto mais rápido você ler, mais pontos ganha!</p><p>Começa com palavras, depois vêm pares e frases. ⭐ Perto do final vem a frase dourada, que vale o triplo!</p>${n.especiais?"<p>❄️ congela tudo e 💥 limpa a tela. Por último vem o bloco gigante, com um texto.</p>":""}<p>Se o bloco cair, a palavra volta para você treinar.</p>${niveis[nivel]?.passou?"":`<p>Leia ${META} blocos para passar de nível.</p>`}</div><div class="fila"><button class="botao principal" data-a="jogar">🎤 Começar a ler</button></div></div>`; },
   ranking: abrirRanking
 };
 const abrir = nome => { tela.scrollTop=0; telas[nome](); };
