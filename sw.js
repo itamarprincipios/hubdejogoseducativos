@@ -3,40 +3,41 @@
 // Cacheia todos os jogos do Hub para uso offline.
 // ============================================================
 
-const CACHE_NAME = "hub-jogos-v23";
+const CACHE_NAME = "hub-jogos-v24";
 const VOSK_CACHE = "vosk-model-v1";
 const IMAGE_CACHE = "hub-images-v1";
 
 const STATIC_ASSETS = [
     "./",
     "./index.html",
-    "./hub.css?v=22",
+    "./jogos.html",
+    "./hub.css?v=24",
     
     // Jogo de Leitura
     "./jogo-leitura/",
     "./jogo-leitura/index.html",
-    "./jogo-leitura/estilo.css?v=19",
-    "./jogo-leitura/dados.js?v=19",
-    "./jogo-leitura/leitura.js?v=19",
-    "./jogo-leitura/jogo.js?v=19",
-    "./jogo-leitura/vosk/rivais.js?v=19",
-    "./jogo-leitura/vosk/ouvido-vosk.js?v=19",
+    "./jogo-leitura/estilo.css?v=24",
+    "./jogo-leitura/dados.js?v=24",
+    "./jogo-leitura/leitura.js?v=24",
+    "./jogo-leitura/jogo.js?v=24",
+    "./jogo-leitura/vosk/rivais.js?v=24",
+    "./jogo-leitura/vosk/ouvido-vosk.js?v=24",
     
     // Jogo de Associação
     "./jogo-associacao/",
     "./jogo-associacao/index.html",
-    "./jogo-associacao/base.css?v=23",
-    "./jogo-associacao/associacao.css?v=23",
-    "./jogo-associacao/palavras.js?v=23",
-    "./jogo-associacao/jogo.js?v=23",
+    "./jogo-associacao/base.css?v=24",
+    "./jogo-associacao/associacao.css?v=24",
+    "./jogo-associacao/palavras.js?v=24",
+    "./jogo-associacao/jogo.js?v=24",
     
     // Outros jogos
     "./jogo-calculo/",
     "./jogo-calculo/index.html",
-    "./jogo-calculo/base.css?v=20",
-    "./jogo-calculo/calculo.css?v=20",
-    "./jogo-calculo/contas.js?v=20",
-    "./jogo-calculo/jogo.js?v=20",
+    "./jogo-calculo/base.css?v=24",
+    "./jogo-calculo/calculo.css?v=24",
+    "./jogo-calculo/contas.js?v=24",
+    "./jogo-calculo/jogo.js?v=24",
     "./jogo-quiz/index.html",
     "./jogo-balao/index.html",
     

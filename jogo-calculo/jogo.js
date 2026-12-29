@@ -141,7 +141,7 @@ const telas = {
   }
 };
 const acoes = {
-  hub(){ location.href="../"; },
+  hub(){ location.href="../jogos.html"; },
   inicio(){ jogo=null; telas.inicio(); }, preparar(){ jogo=null; telas.preparar(); },
   ano(v){ ano=+v; if(!ANOS[ano].ops.includes(op)) op=""; telas.preparar(); }, op(v){ op=v; telas.preparar(); }, modo(v){ modo=v; telas.preparar(); }, lugar(v){ juntos=v==="1"; telas.preparar(); },
   jogar(){ comecar(); },

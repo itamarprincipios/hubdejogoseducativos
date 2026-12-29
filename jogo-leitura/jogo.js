@@ -150,7 +150,7 @@ const telas = {
 };
 const abrir = nome => { tela.scrollTop=0; telas[nome](); };
 const acoes = {
-  hub(){ location.href="../"; },
+  hub(){ location.href="../jogos.html"; },
   turma(v){ turma=v; abrir("alunos"); }, aluno(v){ aluno=banco.alunos.find(a=>a.id===v); senha=[]; abrir("senha"); },
   figura(v){ if(senha.length>2) return; senha.push(+v); telas.senha(); if(senha.length<3) return; if(senha.every((s,i)=>s===aluno.senha[i])) return setTimeout(()=>abrir("preparar"),300); $(".senha").classList.add("treme"); recado("Essa não é a senha. Tente de novo!"); setTimeout(()=>{ if($(".senha")) { senha=[]; telas.senha(); } },600); },
   jogar(){ comecar(); }, ligarMic(){ mic.falhas=0; mic.ligar(); },

@@ -108,7 +108,7 @@ const acoes = {
   trancado(_,b){ nota([220,175],.18); b.classList.remove("treme"); void b.offsetWidth; b.classList.add("treme"); $("#aviso").textContent="Complete o nível anterior para abrir este."; },
   // Sem cadastro, o tablet não sabe quem está jogando: isto recomeça do nível 1 para o próximo aluno.
   outroAluno(_,b){ if (!b.dataset.certeza) { b.dataset.certeza=1; b.textContent="Recomeçar do nível 1? Toque de novo"; setTimeout(()=>{ if (b.isConnected) { delete b.dataset.certeza; b.textContent="Outro aluno vai jogar"; } },4000); return; } melhores={}; try { localStorage.setItem(CHAVE,"{}"); } catch {} acoes.niveis(); },
-  hub(){ location.href="../"; }, jogar(v){ comecar(+v); },
+  hub(){ location.href="../jogos.html"; }, jogar(v){ comecar(+v); },
   niveis(){ clearTimeout(relogio); fase=null; tela.innerHTML=`<div class="pagina inicio"><div><h1>Mestre da Associação</h1><p style="font-size:22px">Ligue cada nome à figura e depois monte o nome, letra por letra. Quanto mais rápido, mais pontos!</p><p id="aviso" role="status"></p></div><div class="grade niveis">${NIVEIS.map((n,i)=>aberto(i)
     ?`<button class="peca" style="--c:${CORES[i]}" data-a="jogar" data-v="${i}"><span class="num">${i+1}</span><small>${n.nome}</small><span class="estrelas">${"⭐".repeat(melhores[i]?.e||0)}${melhores[i]?.p?` ${melhores[i].p}`:""}</span></button>`
     :`<button class="peca trancada" data-a="trancado" aria-label="Nível ${i+1}, trancado"><span class="num">🔒</span><small>Nível ${i+1}</small><span class="estrelas"></span></button>`).join("")}</div><div class="fila"><button class="botao" data-a="hub">Outros jogos</button>${melhores[0]?.e?`<button class="botao" data-a="outroAluno">Outro aluno vai jogar</button>`:""}</div></div>`; }
