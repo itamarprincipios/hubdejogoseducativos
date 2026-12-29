@@ -90,15 +90,17 @@ function terminar() {
   const antigo=registrar(n,g.pontos,passou), recorde=g.pontos>antigo.melhor; nota(passou?[523,659,784,1047]:[523,587,659],.3);
   const titulo=passou&&!antigo.passou?`${nome}: viagem completa!`:recorde&&antigo.melhor?"Novo recorde!":`Boa viagem${jogador.nome?", "+esc(jogador.nome):""}!`;
   const linha=!niveis[n].passou?`Acerte ${META} para completar este lugar. Tente de novo!`:passou&&!antigo.passou?"Agora aparecem lugares mais difíceis por aqui.":recorde?"":`Seu melhor aqui é ${niveis[n].melhor}.`;
-  tela.scrollTop=0; tela.innerHTML=`<div class="pagina centro"><h2>${titulo}</h2><div class="pontao">${g.pontos}</div><p>Você acertou ${c} de ${g.perguntas.length}. ${linha}</p>${erradas.length?`<div class="cartao treinar"><b>Para lembrar na próxima:</b>${erradas.map(i=>`<p>${frase(i)}</p>`).join("")}</div>`:""}<div class="fila"><button class="botao principal" data-a="viajar" data-v="${g.l}">Viajar de novo</button>${botaoRanking()}<button class="botao" data-a="inicio">Outros lugares</button></div></div>`;
+  tela.scrollTop=0; tela.innerHTML=`<div class="pagina centro"><h2>${titulo}</h2><div class="pontao">${g.pontos}</div><p>Você acertou ${c} de ${g.perguntas.length}. ${linha}</p>${erradas.length?`<div class="cartao treinar"><b>Para lembrar na próxima:</b>${erradas.map(i=>`<p>${frase(i)}</p>`).join("")}</div>`:""}<div class="fila"><button class="botao principal" data-a="viajar" data-v="${g.l}">Viajar de novo</button>${botaoRanking()}<button class="botao" data-a="inicio">${DO_MAPA?"← Mapa do Brasil":"Outros lugares"}</button></div></div>`;
 }
 
 /* ---------- telas ---------- */
+// Quem vem do jogo Mapa do Brasil começa direto no quiz dos estados e, ao sair, volta para lá.
+const DO_MAPA = new URLSearchParams(location.search).get("lugar")==="brasil";
 const acoes = {
   hub(){ location.href="../jogos.html"; }, viajar(v){ comecar(+v); }, responder, seguir, ranking(){ abrirRanking(); }, aba: mostrarRanking,
   sair(_,b){ if (b.dataset.certeza) return acoes.inicio(); b.dataset.certeza=1; b.textContent="Sair mesmo?"; setTimeout(()=>{ delete b.dataset.certeza; b.textContent="Sair"; },2500); },
-  inicio(){ clearTimeout(espera); viagem=null; tela.innerHTML=`<div class="pagina inicio"><div><h1>Viagem pelo Mapa</h1><p style="font-size:22px">${saudacao()}Escolha um lugar e descubra as capitais!</p></div><div class="lugares">${LUGARES.map((l,i)=>{ const m=niveis[i+1], [w,h]=MAPAS[i].tam; return `<button class="peca" style="--c:${l.cor}" data-a="viajar" data-v="${i}"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${Object.values(MAPAS[i].itens).map(e=>e.d).join("")}"/></svg>${l.nome}<small>${m?.passou?"✓ ":""}${m?.melhor?m.melhor+" pontos":"&nbsp;"}</small></button>`; }).join("")}</div><div class="fila">${botaoRanking()}<button class="botao" data-a="hub">← Outros jogos</button></div></div>`; }
+  inicio(){ clearTimeout(espera); viagem=null; if (DO_MAPA) return location.href="../jogo-encaixe/?jogo=mapa"; tela.innerHTML=`<div class="pagina inicio"><div><h1>Viagem pelo Mapa</h1><p style="font-size:22px">${saudacao()}Escolha um lugar e descubra as capitais!</p></div><div class="lugares">${LUGARES.map((l,i)=>{ const m=niveis[i+1], [w,h]=MAPAS[i].tam; return `<button class="peca" style="--c:${l.cor}" data-a="viajar" data-v="${i}"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${Object.values(MAPAS[i].itens).map(e=>e.d).join("")}"/></svg>${l.nome}<small>${m?.passou?"✓ ":""}${m?.melhor?m.melhor+" pontos":"&nbsp;"}</small></button>`; }).join("")}</div><div class="fila">${botaoRanking()}<button class="botao" data-a="hub">← Outros jogos</button></div></div>`; }
 };
 tela.addEventListener("click",e=>{ const b=e.target.closest("[data-a]"); if (b) acoes[b.dataset.a](b.dataset.v,b); });
-acoes.inicio();
+if (DO_MAPA) comecar(0); else acoes.inicio();
 sincronizar().then(()=>{ if (!viagem && $(".inicio")) acoes.inicio(); }).catch(()=>{});

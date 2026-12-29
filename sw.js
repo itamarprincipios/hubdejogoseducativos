@@ -3,7 +3,7 @@
 // Cacheia todos os jogos do Hub para uso offline.
 // ============================================================
 
-const CACHE_NAME = "hub-jogos-v35";
+const CACHE_NAME = "hub-jogos-v36";
 const VOSK_CACHE = "vosk-model-v1";
 const IMAGE_CACHE = "hub-images-v1";
 
@@ -50,9 +50,9 @@ const STATIC_ASSETS = [
     "./jogo-colorir/jogo.js?v=29",
     
     "./jogo-encaixe/",
-    "./jogo-encaixe/encaixe.css?v=29",
+    "./jogo-encaixe/encaixe.css?v=36",
     "./jogo-encaixe/estados.js?v=29",
-    "./jogo-encaixe/jogo.js?v=29",
+    "./jogo-encaixe/jogo.js?v=36",
     
     // Viagem pelo Mapa
     "./jogo-geografia/",
@@ -60,7 +60,14 @@ const STATIC_ASSETS = [
     "./jogo-geografia/geografia.css?v=35",
     "./jogo-geografia/mapas.js?v=35",
     "./jogo-geografia/perguntas.js?v=35",
-    "./jogo-geografia/jogo.js?v=35",
+    "./jogo-geografia/jogo.js?v=36",
+    
+    // Jogo da Forca
+    "./jogo-forca/",
+    "./jogo-forca/base.css?v=36",
+    "./jogo-forca/forca.css?v=36",
+    "./jogo-forca/palavras.js?v=36",
+    "./jogo-forca/jogo.js?v=36",
     
     // Assets Comuns
 ];

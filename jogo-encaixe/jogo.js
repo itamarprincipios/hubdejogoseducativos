@@ -68,7 +68,7 @@ function pecasDoMapa(r) {
       const prox = r === "br" ? null : !abriuAntes && brasilAberto() ? "br" : Object.keys(REGIOES).find(k => !feito["m"+k]);
       pronto(r === "br" ? "Você montou o Brasil inteiro!" : `${nome} completa!`, mapa,
         `<ul class="capitais ${l.length > 9 ? "muitos" : ""}">${[...l].sort((a,b)=>a.nome.localeCompare(b.nome)).map(e=>`<li><b>${e.nome}</b>: ${e.capital}</li>`).join("")}</ul>`,
-        `<button class="botao" data-a="escolher">Escolher região</button>${prox ? `<button class="botao principal" data-a="montar" data-v="${prox}">${prox === "br" ? "Montar o Brasil inteiro" : "Ir para o " + REGIOES[prox]}</button>` : ""}`);
+        `<button class="botao" data-a="escolher">Escolher região</button>${BOTAO_QUIZ}${prox ? `<button class="botao principal" data-a="montar" data-v="${prox}">${prox === "br" ? "Montar o Brasil inteiro" : "Ir para o " + REGIOES[prox]}</button>` : ""}`);
     } };
 }
 
@@ -76,6 +76,8 @@ function pecasDoMapa(r) {
 const MAPA = new URLSearchParams(location.search).get("jogo") === "mapa";
 document.title = MAPA ? "Mapa do Brasil" : "Quebra-cabeça";
 let jogo = null;
+// O quiz dos estados e capitais é o "Brasil" da Viagem pelo Mapa, com os mesmos pontos e ranking.
+const BOTAO_QUIZ = `<button class="botao quiz" data-a="quiz">❓ Quiz dos estados e capitais</button>`;
 function escolher() {
   soltarTudo(); jogo = null;
   const topo = `<div class="topo"><button class="botao" data-a="hub">← Voltar</button><h1>${document.title}</h1>`;
@@ -84,7 +86,7 @@ function escolher() {
     return;
   }
   const ok = brasilAberto();
-  tela.innerHTML = `<div class="escolha">${topo}</div><div class="grade" style="--n:3">${[...["1","2","5","3","4"],"br"].map(r => { const l = daRegiao(r), trava = r === "br" && !ok;
+  tela.innerHTML = `<div class="escolha">${topo}${BOTAO_QUIZ}</div><div class="grade" style="--n:3">${[...["1","2","5","3","4"],"br"].map(r => { const l = daRegiao(r), trava = r === "br" && !ok;
     return `<button class="quadro ${trava?"fechado":""}" data-a="montar" data-v="${r}">${feito["m"+r]?'<span class="feito">✓</span>':""}<svg viewBox="${moldura(l).join(" ")}">${l.map(e=>`<path class="estado" d="${e.d}" fill="${corDe(e)}"/>`).join("")}</svg>${trava?"🔒 ":""}${r==="br"?"Brasil inteiro":REGIOES[r]}<small>${trava ? "Complete as 5 regiões para abrir" : l.length + " peças"}</small></button>`; }).join("")}</div></div>`;
 }
 function montar(v, n) {
@@ -141,7 +143,7 @@ function pronto(titulo, figura, extra, botoes) {
 }
 
 const acoes = {
-  hub: () => location.href = "../jogos.html", escolher,
+  hub: () => location.href = "../jogos.html", quiz: () => location.href = "../jogo-geografia/?lugar=brasil", escolher,
   montar: b => montar(b.dataset.v, +b.dataset.n || 0),
   tamanho(b) { const n = +b.dataset.n; if (!aberto(n)) return avisar(`Monte um de ${anterior[n]} peças para abrir`); tamanho = n; escolher(); }
 };

@@ -8,6 +8,7 @@ h1,h2,p{margin:0}h1,h2{line-height:1.05;font-weight:800}h1{font-size:clamp(30px,
 .botao{min-height:52px;padding:4px 20px;border-radius:12px;background:#fffaf0;box-shadow:0 5px 0 #0002;font-weight:800}
 .botao:active{transform:translateY(4px);box-shadow:0 1px 0 #0002}
 .principal{background:#1457a8;color:#fff;box-shadow:0 5px 0 #0d3c76}
+.quiz{background:#ffd23f}.topo .quiz{margin-left:auto;font-size:clamp(20px,3.2vmin,28px);min-height:60px}
 svg{display:block}
 /* escolha */
 .escolha{max-width:min(1500px,190vh);min-height:100%;margin:auto;padding:clamp(14px,3vmin,32px);display:flex;flex-direction:column;gap:clamp(14px,2.6vmin,26px)}
