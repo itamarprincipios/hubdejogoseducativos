@@ -43,3 +43,14 @@ CREATE TABLE tentativas (
   KEY busca (chave, quando),
   KEY limpeza (quando)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE recordes (
+  aluno INT UNSIGNED NOT NULL,
+  jogo VARCHAR(12) NOT NULL,
+  nivel TINYINT UNSIGNED NOT NULL,
+  pontos INT UNSIGNED NOT NULL,
+  passou TINYINT UNSIGNED NOT NULL,
+  quando INT UNSIGNED NOT NULL,
+  PRIMARY KEY (aluno, jogo, nivel),
+  FOREIGN KEY (aluno) REFERENCES alunos(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;

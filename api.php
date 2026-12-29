@@ -7,6 +7,8 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
+// Jogos com ranking e quantos níveis cada um tem.
+const JOGOS = ['leitura' => 5];
 const COOKIE = 'jogos', DIAS_PROFESSOR = 60, HORAS_ALUNO = 12;
 const ICONES = ['🐶','🐱','🐭','🐹','🐰','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🐤','🦆','🦉','🐺','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐢','🐙','🦀','🐠','🐬','🐳','🐊','🐘','🐫','🐑','🍎','🍌','🍉','🍓','🍍','⚽','🎸','🚀','🚲','🌻','🌈','⭐'];
 
@@ -63,6 +65,7 @@ function dados(array $s): array {
 function chaveNome(string $n): string { return strtr(mb_strtolower($n), ['á'=>'a','à'=>'a','â'=>'a','ã'=>'a','ä'=>'a','é'=>'e','è'=>'e','ê'=>'e','ë'=>'e','í'=>'i','ì'=>'i','î'=>'i','ï'=>'i','ó'=>'o','ò'=>'o','ô'=>'o','õ'=>'o','ö'=>'o','ú'=>'u','ù'=>'u','û'=>'u','ü'=>'u','ç'=>'c','ñ'=>'n','ý'=>'y','.'=>'','’'=>'','\''=>'','-'=>' ']); }
 
 function texto(array $e, string $c): string { $v = $e[$c] ?? ''; return is_string($v) ? trim((string) preg_replace('/\s+/u', ' ', $v)) : ''; }
+function jogo(array $e): string { $j = texto($e, 'jogo'); return isset(JOGOS[$j]) ? $j : erro('Jogo inválido.'); }
 function anoLetra(array $e): array {
     $ano = filter_var($e['ano'] ?? null, FILTER_VALIDATE_INT); $letra = mb_strtoupper(texto($e, 'letra'));
     if (!$ano || $ano < 1 || $ano > 5) erro('Escolha o ano da turma.');
@@ -122,6 +125,39 @@ try {
             banco()->commit(); sair(200, dados($s));
 
         case 'tirarAluno': $s = exigirProfessor(); sql('DELETE FROM alunos WHERE id=? AND turma=?', [(int) ($e['id'] ?? 0), turma($s)['id']]); sair(200, dados($s));
+
+        // Guarda o melhor de cada nível e devolve o que o aluno já tem, para o progresso seguir com ele em qualquer tablet.
+        case 'pontuar':
+            $s = sessao(); if (!$s || !$s['aluno']) erro('Entre com o seu nome e a sua senha.', 401, ['entrar' => true]);
+            $jogo = jogo($e); $q = dados($s)['quem'];
+            // O tablet pode ter trocado de aluno: os pontos de um nunca vão para o outro.
+            if (texto($e, 'nome') !== $q['nome'] || texto($e, 'icone') !== $q['icone']) erro('Outro aluno entrou neste aparelho.', 409);
+            foreach (is_array($e['niveis'] ?? null) ? $e['niveis'] : [] as $n => $v) {
+                $pontos = filter_var($v['melhor'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 20000]]);
+                if (!is_int($n) || $n < 1 || $n > JOGOS[$jogo] || $pontos === false) erro('Pontuação inválida.');
+                sql('INSERT INTO recordes(aluno,jogo,nivel,pontos,passou,quando) VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE quando=IF(VALUES(pontos)>pontos,VALUES(quando),quando), pontos=GREATEST(pontos,VALUES(pontos)), passou=GREATEST(passou,VALUES(passou))',
+                    [$s['aluno'], $jogo, $n, $pontos, empty($v['passou']) ? 0 : 1, time()]);
+            }
+            $niveis = []; foreach (sql('SELECT nivel, pontos, passou FROM recordes WHERE aluno=? AND jogo=?', [$s['aluno'], $jogo]) as $r) $niveis[$r['nivel']] = ['melhor' => (int) $r['pontos'], 'passou' => (bool) $r['passou']];
+            sair(200, ['niveis' => (object) $niveis]);
+
+        // Pontos do aluno = soma do melhor de cada nível. A turma vale a média por aluno, para turma grande e pequena competirem igual.
+        case 'ranking':
+            $s = sessao(); if (!$s) erro('Entre para ver o ranking.', 401, ['entrar' => true]); $jogo = jogo($e);
+            $t = $s['aluno'] ? sql('SELECT t.* FROM turmas t JOIN alunos a ON a.turma=t.id WHERE a.id=?', [$s['aluno']])->fetch() : turma($s);
+            $l = sql('SELECT a.id, a.nome, a.icone, a.cor, COALESCE(SUM(r.pontos),0) pontos, COALESCE(SUM(r.passou),0) niveis FROM alunos a LEFT JOIN recordes r ON r.aluno=a.id AND r.jogo=? WHERE a.turma=? GROUP BY a.id, a.nome, a.icone, a.cor ORDER BY pontos DESC, MAX(r.quando), a.id', [$jogo, $t['id']])->fetchAll();
+            $alunos = []; foreach ($l as $i => $a) {
+                $eu = (int) $a['id'] === (int) $s['aluno'];
+                // A criança vê os cinco primeiros e ela mesma; o professor vê a turma toda.
+                if ($s['professor'] || $eu || ($i < 5 && $a['pontos'] > 0)) $alunos[] = ['pos' => $i + 1, 'nome' => $a['nome'], 'icone' => $a['icone'], 'cor' => $a['cor'], 'pontos' => (int) $a['pontos'], 'niveis' => (int) $a['niveis'], 'eu' => $eu];
+            }
+            // Só turmas do mesmo ano, sem nome de nenhum aluno das outras.
+            $l = sql('SELECT t.id, t.letra, p.nome, COUNT(DISTINCT a.id) alunos, COUNT(DISTINCT r.aluno) jogaram, COALESCE(SUM(r.pontos),0) pontos FROM turmas t JOIN professores p ON p.id=t.professor JOIN alunos a ON a.turma=t.id LEFT JOIN recordes r ON r.aluno=a.id AND r.jogo=? WHERE t.ano=? GROUP BY t.id, t.letra, p.nome ORDER BY COALESCE(SUM(r.pontos),0)/COUNT(DISTINCT a.id) DESC, t.id', [$jogo, $t['ano']])->fetchAll();
+            $turmas = []; foreach ($l as $i => $x) {
+                $minha = (int) $x['id'] === (int) $t['id'];
+                if ($i < 10 || $minha) $turmas[] = ['pos' => $i + 1, 'letra' => $x['letra'], 'professor' => explode(' ', $x['nome'])[0], 'alunos' => (int) $x['alunos'], 'jogaram' => (int) $x['jogaram'], 'media' => (int) round($x['pontos'] / $x['alunos']), 'minha' => $minha];
+            }
+            sair(200, ['ano' => (int) $t['ano'], 'letra' => $t['letra'], 'alunos' => $alunos, 'turmas' => $turmas]);
 
         case 'sair': fecharSessao(); cookie('', 1); sair(200, ['ok' => true]);
     }
