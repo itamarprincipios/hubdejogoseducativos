@@ -32,3 +32,6 @@
 #relogio{font-variant-numeric:tabular-nums}.pagina .pontao{font-size:clamp(54px,12vmin,100px)}
 @media(prefers-reduced-motion:reduce){.ganho{animation:none}}
 @media(max-width:560px){.montar .placar{flex-wrap:wrap;gap:6px 10px}.montar .placar .bolinhas{order:9;width:100%;justify-content:center}}
+/* níveis trancados */
+.trancada{--c:#d5dde2;color:#17324dcc;box-shadow:0 7px 0 #0002}.trancada .num{font-size:44px}
+#aviso{min-height:1.35em;font-weight:800;color:var(--verm)}
